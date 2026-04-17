@@ -17,8 +17,8 @@ export const useChristmasEnabled = () => {
 
   useEffect(() => {
     refresh();
-    const channel = supabase
-      .channel("site_settings_christmas")
+    const channel = supabase.channel(`site_settings_christmas_${Math.random().toString(36).slice(2)}`);
+    channel
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "site_settings", filter: "key=eq.christmas_enabled" },
