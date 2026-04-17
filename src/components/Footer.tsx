@@ -43,16 +43,13 @@ export const Footer = () => (
         <h4 className="font-serif text-lg text-primary mb-3">Contacto</h4>
         <ul className="space-y-2 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
-            <Instagram className="h-4 w-4" /> @vboutique
-          </li>
-          <li className="flex items-center gap-2">
-            <Mail className="h-4 w-4" /> hola@vboutique.com
+            <WhatsApp className="h-4 w-4" /> 7721110558
           </li>
         </ul>
       </div>
     </div>
     <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-      © {new Date().getFullYear()} V' Boutique by Verenice. Todos los derechos reservados.
+      © {new Date().getFullYear()} V' Boutique by Verenice.
     </div>
   </footer>
 );
