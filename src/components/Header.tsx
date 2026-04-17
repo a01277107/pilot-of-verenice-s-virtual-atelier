@@ -5,18 +5,20 @@ import { Logo } from "./Logo";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-
-const navItems = [
-  { to: "/primavera-verano", label: "Primavera / Verano" },
-  { to: "/otono-invierno", label: "Otoño / Invierno" },
-  { to: "/navidad", label: "Navidad" },
-  { to: "/joyeria", label: "Joyería" },
-];
+import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
 
 export const Header = () => {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { enabled: xmasEnabled } = useChristmasEnabled();
+
+  const navItems = [
+    { to: "/primavera-verano", label: "Primavera / Verano" },
+    { to: "/otono-invierno", label: "Otoño / Invierno" },
+    ...(xmasEnabled ? [{ to: "/navidad", label: "Navidad" }] : []),
+    { to: "/joyeria", label: "Joyería" },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">

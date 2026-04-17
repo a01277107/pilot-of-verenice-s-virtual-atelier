@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
 import { Layout } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
 import {
@@ -16,6 +17,7 @@ const SeasonPage = ({ season }: Props) => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<ProductCategory | "all">("all");
   const params = useParams();
+  const { enabled: xmasEnabled, loading: xmasLoading } = useChristmasEnabled();
 
   const cats = season === "primavera_verano"
     ? SPRING_SUMMER_CATS
@@ -44,6 +46,10 @@ const SeasonPage = ({ season }: Props) => {
   }, [season, params]);
 
   const filtered = filter === "all" ? products : products.filter(p => p.category === filter);
+
+  if (season === "navidad" && !xmasLoading && !xmasEnabled) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <Layout>

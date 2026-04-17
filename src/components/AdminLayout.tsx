@@ -2,10 +2,19 @@ import { ReactNode } from "react";
 import { useNavigate, Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
-import { LogOut, Package, ShoppingCart, Plus, BarChart3 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { LogOut, Package, ShoppingCart, Plus, BarChart3, Sparkles } from "lucide-react";
+import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
+import { toast } from "sonner";
 
 export const AdminLayout = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
+  const { enabled: xmasEnabled, setChristmasEnabled } = useChristmasEnabled();
+
+  const toggleXmas = async (v: boolean) => {
+    await setChristmasEnabled(v);
+    toast.success(v ? "Sección Navidad activada" : "Sección Navidad oculta");
+  };
 
   const exitAdmin = () => {
     navigate("/");
@@ -34,9 +43,22 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
               <BarChart3 className="inline h-4 w-4 mr-1" /> Reportes
             </NavLink>
           </nav>
-          <Button variant="ghost" size="sm" onClick={exitAdmin}>
-            <LogOut className="h-4 w-4 mr-2" /> Salir
-          </Button>
+          <div className="flex items-center gap-3">
+            <label className="hidden sm:flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground cursor-pointer">
+              <Sparkles className="h-3.5 w-3.5 text-accent" />
+              Navidad
+              <Switch checked={xmasEnabled} onCheckedChange={toggleXmas} />
+            </label>
+            <Button variant="ghost" size="sm" onClick={exitAdmin}>
+              <LogOut className="h-4 w-4 mr-2" /> Salir
+            </Button>
+          </div>
+        </div>
+        <div className="sm:hidden border-t border-border container flex items-center justify-between py-2">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 text-accent" /> Sección Navidad
+          </span>
+          <Switch checked={xmasEnabled} onCheckedChange={toggleXmas} />
         </div>
         <div className="md:hidden border-t border-border container flex gap-4 py-2 overflow-x-auto">
           <NavLink to="/admin" end className="text-xs uppercase tracking-widest">Productos</NavLink>
