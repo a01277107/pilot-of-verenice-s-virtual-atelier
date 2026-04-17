@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
-import { Instagram, Mail } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 export const Footer = () => (
   <footer className="mt-24 border-t border-border bg-secondary/40">
@@ -43,7 +43,7 @@ export const Footer = () => (
         <h4 className="font-serif text-lg text-primary mb-3">Contacto</h4>
         <ul className="space-y-2 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
-            <WhatsApp className="h-4 w-4" /> 7721110558
+            <MessageCircle className="h-4 w-4" /> 7721110558
           </li>
         </ul>
       </div>
