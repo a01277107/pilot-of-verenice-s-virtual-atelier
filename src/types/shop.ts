@@ -64,5 +64,5 @@ export const SPRING_SUMMER_CATS: ProductCategory[] = [
 ];
 export const FALL_WINTER_CATS: ProductCategory[] = [
   "blusas", "pantalones", "sueter", "sets", "vestidos",
-  "pants", "chamarras", "sudaderas",
+  "pants", "chamarras",
 ];
