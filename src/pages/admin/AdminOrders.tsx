@@ -10,7 +10,6 @@ interface OrderRow {
   id: string;
   customer_name: string;
   customer_phone: string;
-  customer_email: string | null;
   shipping_address: string;
   notes: string | null;
   total: number;
@@ -73,7 +72,6 @@ const AdminOrders = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="p-4 border-t border-border bg-secondary/20 text-sm">
                 <p><strong>Envío:</strong> {o.shipping_address}</p>
-                {o.customer_email && <p><strong>Email:</strong> {o.customer_email}</p>}
                 {o.notes && <p><strong>Notas:</strong> {o.notes}</p>}
                 <div className="mt-3">
                   <p className="font-medium mb-1">Productos:</p>

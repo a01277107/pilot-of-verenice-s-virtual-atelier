@@ -3,7 +3,7 @@ export const SITE = {
   name: "V' Boutique",
   tagline: "by Verenice",
   // Reemplazar con número real (formato internacional, sin +, sin espacios)
-  whatsappNumber: "5215555555555",
+  whatsappNumber: "52772110558",
 };
 
 export const buildWhatsAppUrl = (message: string) =>
