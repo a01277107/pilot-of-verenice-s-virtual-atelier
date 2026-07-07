@@ -1,9 +1,9 @@
-// Configuración global. Verenice puede actualizar el WhatsApp aquí.
+// Configuración global. Verenice 
 export const SITE = {
   name: "V' Boutique",
   tagline: "by Verenice",
-  // Reemplazar con número real (formato internacional, sin +, sin espacios)
-  whatsappNumber: "52772110558",
+  //(formato internacional, sin +, sin espacios)
+  whatsappNumber: "527721110558",
 };
 
 export const buildWhatsAppUrl = (message: string) =>
