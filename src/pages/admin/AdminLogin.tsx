@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { Input } from "@/components/ui/input";
@@ -9,9 +9,13 @@ import { toast } from "sonner";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+  const destination = from && from.startsWith("/admin") ? from : "/admin";
 
   const ensureAdminAndEnter = async (userId: string) => {
     const { data: roles, error } = await supabase
@@ -32,7 +36,7 @@ const AdminLogin = () => {
       return;
     }
 
-    navigate("/admin/nuevo", { replace: true });
+    navigate(destination, { replace: true });
   };
 
   const submit = async (e: React.FormEvent) => {
