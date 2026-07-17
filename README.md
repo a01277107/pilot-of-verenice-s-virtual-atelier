@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# V' Boutique by Verenice
 
-TODO: Document your project here
+Tienda en linea para colecciones de temporada y joyeria.
