@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { Trash2, Plus, Upload } from "lucide-react";
 import { CATEGORY_LABELS, ProductCategory, Season, SEASON_LABELS } from "@/types/shop";
+import { ConfirmationModal } from "@/components/ConfirmationModal";
 
 interface VariantInput { id?: string; size: string; color: string; stock: number; }
 
@@ -33,6 +34,26 @@ const AdminProductForm = () => {
   const [variants, setVariants] = useState<VariantInput[]>([
     { size: "", color: "", stock: 0 },
   ]);
+  const [showModal, setShowModal] = useState(false);
+  const [variantToDelete, setVariantToDelete] = useState<number | null>(null);
+
+  const requestDeleteVariant = (index: number) => {
+    setVariantToDelete(index);
+    setShowModal(true);
+  };
+
+  const closeDeleteVariantModal = () => {
+    if (loading) return;
+    setShowModal(false);
+    setVariantToDelete(null);
+  };
+
+  const confirmDeleteVariant = () => {
+    if (variantToDelete === null) return;
+    setVariants((current) => current.filter((_, idx) => idx !== variantToDelete));
+    setShowModal(false);
+    setVariantToDelete(null);
+  };
 
   useEffect(() => {
     document.title = editing ? "Editar producto" : "Nuevo producto";
@@ -90,18 +111,100 @@ const AdminProductForm = () => {
       productId = data.id;
     }
 
-    // Variantes (sólo si no es joyería con stock irrelevante; pero igual permitimos)
-    const validVariants = variants.filter(v => v.size && v.color);
-    // Borrar variantes existentes y reinsertarlas (más simple)
-    if (editing) {
-      await supabase.from("product_variants").delete().eq("product_id", productId!);
+    // Variantes: actualizamos/insertamos por llave única (product_id, size, color)
+    // y retiramos las obsoletas sin romper historial (FK en order_items).
+    const normalized = variants
+      .map((v) => ({
+        size: v.size.trim(),
+        color: v.color.trim(),
+        stock: Math.max(0, Number(v.stock) || 0),
+      }))
+      .filter((v) => v.size && v.color);
+
+    const desiredByKey = new Map<string, { size: string; color: string; stock: number }>();
+    for (const v of normalized) {
+      const key = `${v.size.toLowerCase()}::${v.color.toLowerCase()}`;
+      if (desiredByKey.has(key)) {
+        toast.error(`Variante duplicada: ${v.size} / ${v.color}`);
+        setLoading(false);
+        return;
+      }
+      desiredByKey.set(key, v);
     }
-    if (validVariants.length) {
-      const { error } = await supabase.from("product_variants")
-        .insert(validVariants.map(v => ({
-          product_id: productId, size: v.size, color: v.color, stock: v.stock,
-        })));
-      if (error) { toast.error("Error en variantes: " + error.message); setLoading(false); return; }
+
+    const { data: existingVariants, error: existingError } = await supabase
+      .from("product_variants")
+      .select("id, size, color")
+      .eq("product_id", productId!);
+
+    if (existingError) {
+      toast.error("No se pudieron consultar variantes existentes: " + existingError.message);
+      setLoading(false);
+      return;
+    }
+
+    const desiredRows = Array.from(desiredByKey.values()).map((v) => ({
+      product_id: productId!,
+      size: v.size,
+      color: v.color,
+      stock: v.stock,
+    }));
+
+    if (desiredRows.length) {
+      const { data: upsertedRows, error: upsertError } = await supabase
+        .from("product_variants")
+        .upsert(desiredRows, { onConflict: "product_id,size,color" })
+        .select("id, size, color");
+
+      if (upsertError) {
+        toast.error("Error en variantes: " + upsertError.message);
+        setLoading(false);
+        return;
+      }
+
+      const keepIds = new Set((upsertedRows || []).map((x: { id: string }) => x.id));
+      const stale = (existingVariants || []).filter((x: { id: string }) => !keepIds.has(x.id));
+
+      for (const row of stale) {
+        const { error: deleteError } = await supabase
+          .from("product_variants")
+          .delete()
+          .eq("id", row.id);
+
+        if (deleteError) {
+          const { error: retireError } = await supabase
+            .from("product_variants")
+            .update({ stock: 0 })
+            .eq("id", row.id);
+
+          if (retireError) {
+            toast.error(`No se pudo retirar la variante ${row.size}/${row.color}: ${retireError.message}`);
+            setLoading(false);
+            return;
+          }
+        }
+      }
+    } else {
+      // Si no quedaron variantes en el formulario, intentamos eliminar; si hay historial, solo agotamos stock.
+      for (const row of existingVariants || []) {
+        const { error: deleteError } = await supabase
+          .from("product_variants")
+          .delete()
+          .eq("id", row.id);
+
+        if (deleteError) {
+          const { error: retireError } = await supabase
+            .from("product_variants")
+            .update({ stock: 0 })
+            .eq("id", row.id);
+
+          if (retireError) {
+            toast.error(`No se pudo retirar la variante ${row.size}/${row.color}: ${retireError.message}`);
+            setLoading(false);
+            return;
+          }
+        }
+      }
     }
 
     toast.success(editing ? "Producto actualizado" : "Producto creado");
@@ -218,7 +321,7 @@ const AdminProductForm = () => {
                 <Input className="col-span-3" type="number" min={0} placeholder="Stock" value={v.stock}
                   onChange={e => { const n = [...variants]; n[i].stock = parseInt(e.target.value) || 0; setVariants(n); }} />
                 <Button type="button" size="icon" variant="ghost" className="col-span-1"
-                  onClick={() => setVariants(variants.filter((_, idx) => idx !== i))}>
+                  onClick={() => requestDeleteVariant(i)}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -232,6 +335,14 @@ const AdminProductForm = () => {
           </Button>
           <Button type="button" variant="outline" onClick={() => navigate("/admin")}>Cancelar</Button>
         </div>
+
+        <ConfirmationModal
+          isOpen={showModal}
+          onClose={closeDeleteVariantModal}
+          onConfirm={confirmDeleteVariant}
+          title="Eliminar variante"
+          description="¿Seguro que deseas eliminar esta variante de talla y color?"
+        />
       </form>
     </AdminLayout>
   );

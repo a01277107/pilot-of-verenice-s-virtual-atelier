@@ -38,9 +38,10 @@ const ProductDetail = () => {
   if (loading) return <Layout><p className="container py-20 text-center">Cargando…</p></Layout>;
   if (!product) return <Layout><p className="container py-20 text-center">Producto no encontrado.</p></Layout>;
 
-  const sizes = Array.from(new Set(variants.map(v => v.size)));
-  const colors = Array.from(new Set(variants.filter(v => !size || v.size === size).map(v => v.color)));
-  const selectedVariant = variants.find(v => v.size === size && v.color === color);
+  const availableVariants = variants.filter(v => v.stock > 0);
+  const sizes = Array.from(new Set(availableVariants.map(v => v.size)));
+  const colors = Array.from(new Set(availableVariants.filter(v => !size || v.size === size).map(v => v.color)));
+  const selectedVariant = availableVariants.find(v => v.size === size && v.color === color);
   const image = product.ai_image_url || product.flat_image_url;
 
   // Joyería: sin compra directa

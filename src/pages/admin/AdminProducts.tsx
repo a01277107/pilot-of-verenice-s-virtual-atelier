@@ -6,10 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Plus, Edit2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Product, CATEGORY_LABELS } from "@/types/shop";
+import { ConfirmationModal } from "@/components/ConfirmationModal";
 
 const AdminProducts = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [actingId, setActingId] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -21,14 +25,51 @@ const AdminProducts = () => {
   useEffect(() => { load(); }, []);
 
   const remove = async (id: string) => {
-    if (!confirm("¿Eliminar este producto?")) return;
+    setActingId(id);
     const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) toast.error(error.message);
-    else { toast.success("Eliminado"); load(); }
+    if (error) {
+      // Si tiene historial asociado (p. ej. variantes ligadas a pedidos), ocultamos en vez de borrar.
+      const { error: hideError } = await supabase.from("products").update({ is_active: false }).eq("id", id);
+      if (hideError) {
+        toast.error(error.message);
+      } else {
+        toast.success("No se pudo eliminar por historial; producto ocultado.");
+      }
+    } else {
+      toast.success("Eliminado");
+    }
+    setActingId(null);
+    load();
+  };
+
+  const requestDelete = (product: Product) => {
+    setProductToDelete(product);
+    setShowModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    if (actingId) return;
+    setShowModal(false);
+    setProductToDelete(null);
+  };
+
+  const confirmDelete = async () => {
+    if (!productToDelete) return;
+    await remove(productToDelete.id);
+    setShowModal(false);
+    setProductToDelete(null);
   };
 
   const toggleActive = async (p: Product) => {
-    await supabase.from("products").update({ is_active: !p.is_active }).eq("id", p.id);
+    setActingId(p.id);
+    const { error } = await supabase.from("products").update({ is_active: !p.is_active }).eq("id", p.id);
+    if (error) {
+      toast.error("No se pudo actualizar estado: " + error.message);
+      setActingId(null);
+      return;
+    }
+    toast.success(!p.is_active ? "Producto activado" : "Producto ocultado");
+    setActingId(null);
     load();
   };
 
@@ -70,14 +111,18 @@ const AdminProducts = () => {
                     <td className="p-3 text-muted-foreground">{CATEGORY_LABELS[p.category]}</td>
                     <td className="p-3">${Number(p.price).toLocaleString("es-MX")}</td>
                     <td className="p-3">
-                      <button onClick={() => toggleActive(p)} className={`text-xs uppercase tracking-widest px-2 py-1 ${p.is_active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                      <button
+                        onClick={() => toggleActive(p)}
+                        disabled={actingId === p.id}
+                        className={`text-xs uppercase tracking-widest px-2 py-1 disabled:opacity-60 ${p.is_active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+                      >
                         {p.is_active ? "Activo" : "Oculto"}
                       </button>
                     </td>
                     <td className="p-3 text-right">
                       <div className="flex gap-2 justify-end">
-                        <Button asChild size="sm" variant="ghost"><Link to={`/admin/editar/${p.id}`}><Edit2 className="h-4 w-4" /></Link></Button>
-                        <Button size="sm" variant="ghost" onClick={() => remove(p.id)}><Trash2 className="h-4 w-4" /></Button>
+                        <Button asChild size="sm" variant="ghost" disabled={actingId === p.id}><Link to={`/admin/editar/${p.id}`}><Edit2 className="h-4 w-4" /></Link></Button>
+                        <Button size="sm" variant="ghost" disabled={actingId === p.id} onClick={() => requestDelete(p)}><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </td>
                   </tr>
@@ -87,6 +132,14 @@ const AdminProducts = () => {
           </table>
         </div>
       )}
+
+      <ConfirmationModal
+        isOpen={showModal}
+        onClose={closeDeleteModal}
+        onConfirm={confirmDelete}
+        title="Eliminar producto"
+        description={`¿Seguro que deseas eliminar \"${productToDelete?.title ?? "este producto"}\"? Esta acción puede ocultarlo si tiene historial asociado.`}
+      />
     </AdminLayout>
   );
 };
