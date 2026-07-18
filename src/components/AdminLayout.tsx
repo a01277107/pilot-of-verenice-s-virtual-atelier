@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { LogOut, Package, ShoppingCart, Plus, BarChart3, Sparkles } from "lucide-react";
 import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 export const AdminLayout = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
@@ -16,8 +17,9 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
     toast.success(v ? "Sección Navidad activada" : "Sección Navidad oculta");
   };
 
-  const exitAdmin = () => {
-    navigate("/");
+  const exitAdmin = async () => {
+    await supabase.auth.signOut();
+    navigate("/admin/login");
   };
 
   return (

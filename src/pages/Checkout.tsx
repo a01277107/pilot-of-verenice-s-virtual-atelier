@@ -8,14 +8,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/contexts/CartContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { buildWhatsAppUrl, SITE } from "@/config/site";
+import { buildWhatsAppUrl } from "@/config/site";
 
 const Checkout = () => {
   const { items, total, clear } = useCart();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    name: "", phone: "", email: "", address: "", notes: "",
+    name: "", phone: "", address: "", notes: "",
   });
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -35,7 +35,6 @@ const Checkout = () => {
     const { data, error } = await supabase.rpc("create_order_with_items", {
       _customer_name: form.name,
       _customer_phone: form.phone,
-      _customer_email: form.email || null,
       _shipping_address: form.address,
       _notes: form.notes || null,
       _items: items.map(i => ({ variant_id: i.variant_id, quantity: i.quantity })),
@@ -52,7 +51,7 @@ const Checkout = () => {
       `• ${i.product_title} (T:${i.size} / ${i.color}) x${i.quantity} — $${(i.price * i.quantity).toLocaleString("es-MX")}`
     ).join("\n");
 
-    const msg = `🛍️ *Nuevo Pedido — V' Boutique*\n\n👤 ${form.name}\n📞 ${form.phone}${form.email ? `\n✉️ ${form.email}` : ""}\n📍 ${form.address}${form.notes ? `\n📝 ${form.notes}` : ""}\n\n*Productos:*\n${lines}\n\n*Total: $${total.toLocaleString("es-MX")} MXN*\n\nID Pedido: ${data}`;
+    const msg = `🛍️ *Nuevo Pedido — V' Boutique*\n\n👤 ${form.name}\n📞 ${form.phone}\n📍 ${form.address}${form.notes ? `\n📝 ${form.notes}` : ""}\n\n*Productos:*\n${lines}\n\n*Total: $${total.toLocaleString("es-MX")} MXN*\n\nID Pedido: ${data}`;
 
     clear();
     window.open(buildWhatsAppUrl(msg), "_blank");
@@ -77,10 +76,6 @@ const Checkout = () => {
             <div>
               <Label htmlFor="phone">Teléfono *</Label>
               <Input id="phone" value={form.phone} onChange={set("phone")} required />
-            </div>
-            <div>
-              <Label htmlFor="email">Email (opcional)</Label>
-              <Input id="email" type="email" value={form.email} onChange={set("email")} />
             </div>
           </div>
           <div>

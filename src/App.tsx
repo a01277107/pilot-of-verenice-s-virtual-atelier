@@ -16,6 +16,7 @@ import AdminProducts from "./pages/admin/AdminProducts";
 import AdminProductForm from "./pages/admin/AdminProductForm";
 import AdminOrders from "./pages/admin/AdminOrders";
 import AdminReports from "./pages/admin/AdminReports";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -36,11 +37,13 @@ const App = () => (
             <Route path="/carrito" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminProducts />} />
-            <Route path="/admin/nuevo" element={<AdminProductForm />} />
-            <Route path="/admin/editar/:id" element={<AdminProductForm />} />
-            <Route path="/admin/pedidos" element={<AdminOrders />} />
-            <Route path="/admin/reportes" element={<AdminReports />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/admin" element={<AdminProducts />} />
+              <Route path="/admin/nuevo" element={<AdminProductForm />} />
+              <Route path="/admin/editar/:id" element={<AdminProductForm />} />
+              <Route path="/admin/pedidos" element={<AdminOrders />} />
+              <Route path="/admin/reportes" element={<AdminReports />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
