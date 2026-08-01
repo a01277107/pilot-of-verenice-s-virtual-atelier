@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
@@ -15,9 +15,9 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
 
   const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
-  const destination = from && from.startsWith("/admin") ? from : "/admin";
+  const destination = useMemo(() => (from && from.startsWith("/admin") ? from : "/admin"), [from]);
 
-  const ensureAdminAndEnter = async (userId: string) => {
+  const ensureAdminAndEnter = useCallback(async (userId: string) => {
     const { data: roles, error } = await supabase
       .from("user_roles")
       .select("role")
@@ -37,7 +37,7 @@ const AdminLogin = () => {
     }
 
     navigate(destination, { replace: true });
-  };
+  }, [destination, navigate]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +75,7 @@ const AdminLogin = () => {
         await ensureAdminAndEnter(userId);
       }
     })();
-  }, []);
+  }, [ensureAdminAndEnter]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">

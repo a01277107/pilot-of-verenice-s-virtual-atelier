@@ -57,9 +57,9 @@ const fmt = (n: number) =>
   `$${Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const AdminReports = () => {
-  const now = new Date();
-  const [year, setYear] = useState<number>(now.getFullYear());
-  const [month, setMonth] = useState<number>(now.getMonth());
+  const initialDate = useMemo(() => new Date(), []);
+  const [year, setYear] = useState<number>(initialDate.getFullYear());
+  const [month, setMonth] = useState<number>(initialDate.getMonth());
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [items, setItems] = useState<ItemRow[]>([]);
@@ -68,9 +68,9 @@ const AdminReports = () => {
 
   const yearOptions = useMemo(() => {
     const ys: number[] = [];
-    for (let y = now.getFullYear(); y >= now.getFullYear() - 4; y--) ys.push(y);
+    for (let y = initialDate.getFullYear(); y >= initialDate.getFullYear() - 4; y--) ys.push(y);
     return ys;
-  }, [now]);
+  }, [initialDate]);
 
   useEffect(() => {
     document.title = `Reportes — ${SITE.name}`;
@@ -239,7 +239,7 @@ const AdminReports = () => {
     });
 
     // Top products
-    let y = (doc as any).lastAutoTable.finalY + 20;
+    let y = ((doc as jsPDF & { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? 0) + 20;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     doc.text("Productos más vendidos", 40, y);
@@ -267,7 +267,7 @@ const AdminReports = () => {
     });
 
     // By category
-    y = (doc as any).lastAutoTable.finalY + 20;
+    y = ((doc as jsPDF & { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? 0) + 20;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     doc.text("Ventas por categoría", 40, y);
@@ -295,7 +295,7 @@ const AdminReports = () => {
     });
 
     // By season
-    y = (doc as any).lastAutoTable.finalY + 20;
+    y = ((doc as jsPDF & { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? 0) + 20;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     doc.text("Ventas por temporada", 40, y);
