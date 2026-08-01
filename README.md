@@ -116,7 +116,7 @@ npm install
 npm run dev
 ```
 
-5. Abrir la URL que imprima Vite (por defecto `http://localhost:5173`).
+5. Abrir la URL que imprima Vite (por defecto `http://localhost:8080`).
 
 ## Variables de entorno
 
