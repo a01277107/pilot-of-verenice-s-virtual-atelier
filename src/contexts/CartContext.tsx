@@ -21,7 +21,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setItems(JSON.parse(raw));
-    } catch {}
+    } catch (error) {
+      console.warn("No se pudo cargar el carrito guardado", error);
+    }
   }, []);
 
   useEffect(() => {

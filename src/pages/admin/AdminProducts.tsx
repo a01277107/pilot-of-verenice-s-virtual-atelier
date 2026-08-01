@@ -138,7 +138,7 @@ const AdminProducts = () => {
         onClose={closeDeleteModal}
         onConfirm={confirmDelete}
         title="Eliminar producto"
-        description={`¿Seguro que deseas eliminar \"${productToDelete?.title ?? "este producto"}\"? Esta acción puede ocultarlo si tiene historial asociado.`}
+        description={`¿Seguro que deseas eliminar "${productToDelete?.title ?? "este producto"}"? Esta acción puede ocultarlo si tiene historial asociado.`}
       />
     </AdminLayout>
   );

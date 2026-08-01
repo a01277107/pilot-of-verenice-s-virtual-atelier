@@ -1,22 +1,22 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+
+const withTimeout = async <T,>(promiseLike: PromiseLike<T>, ms = 8000): Promise<T> => {
+  return await Promise.race([
+    Promise.resolve(promiseLike),
+    new Promise<T>((_, reject) => {
+      window.setTimeout(() => reject(new Error("timeout")), ms);
+    }),
+  ]);
+};
 
 export const ProtectedRoute = () => {
   const location = useLocation();
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  const withTimeout = async <T,>(promiseLike: PromiseLike<T>, ms = 8000): Promise<T> => {
-    return await Promise.race([
-      Promise.resolve(promiseLike),
-      new Promise<T>((_, reject) => {
-        window.setTimeout(() => reject(new Error("timeout")), ms);
-      }),
-    ]);
-  };
-
-  const resolveAdminAccess = async (sessionUserId?: string) => {
+  const resolveAdminAccess = useCallback(async (sessionUserId?: string) => {
     try {
       const userId =
         sessionUserId ??
@@ -47,7 +47,7 @@ export const ProtectedRoute = () => {
     } finally {
       setChecking(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -83,7 +83,7 @@ export const ProtectedRoute = () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [resolveAdminAccess]);
 
   if (checking) {
     return (

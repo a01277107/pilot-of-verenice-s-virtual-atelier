@@ -16,6 +16,7 @@ import { CATEGORY_LABELS, ProductCategory, Season, SEASON_LABELS } from "@/types
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 
 interface VariantInput { id?: string; size: string; color: string; stock: number; }
+interface ExistingVariant { id: string; size: string; color: string; stock: number; }
 
 const AdminProductForm = () => {
   const { id } = useParams();
@@ -67,7 +68,7 @@ const AdminProductForm = () => {
           flat_image_url: p.flat_image_url || "", ai_image_url: p.ai_image_url || "",
           is_jewelry: p.is_jewelry, is_christmas: p.is_christmas, is_active: p.is_active,
         });
-        if (v && v.length) setVariants(v.map((x: any) => ({ id: x.id, size: x.size, color: x.color, stock: x.stock })));
+        if (v && v.length) setVariants(v.map((x: ExistingVariant) => ({ id: x.id, size: x.size, color: x.color, stock: x.stock })));
       })();
     }
   }, [id, editing]);
