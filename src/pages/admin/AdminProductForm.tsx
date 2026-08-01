@@ -260,29 +260,14 @@ const AdminProductForm = () => {
         </div>
 
         {/* Imágenes */}
-        <div className="grid md:grid-cols-2 gap-4">
-          <div>
-            <Label>Foto plana (prenda) *</Label>
-            <div className="mt-2 border border-dashed border-border p-4 text-center">
-              {form.flat_image_url ? (
-                <img src={form.flat_image_url} alt="" className="max-h-40 mx-auto" />
-              ) : <p className="text-xs text-muted-foreground">Sube la foto plana de la prenda</p>}
-              <Input type="file" accept="image/*" className="mt-3"
-                onChange={e => e.target.files?.[0] && upload(e.target.files[0], "flat")} disabled={uploading === "flat"} />
-            </div>
-          </div>
-          <div>
-            <Label className="flex items-center gap-2">
-              <span>Imagen Fashn.ai (modelado virtual)</span>
-              <span className="text-[10px] uppercase tracking-widest bg-accent text-accent-foreground px-1.5 py-0.5">Próx. integración</span>
-            </Label>
-            <div className="mt-2 border border-dashed border-border p-4 text-center">
-              {form.ai_image_url ? (
-                <img src={form.ai_image_url} alt="" className="max-h-40 mx-auto" />
-              ) : <p className="text-xs text-muted-foreground">Por ahora súbela manualmente. Pronto la generará Fashn.ai automáticamente.</p>}
-              <Input type="file" accept="image/*" className="mt-3"
-                onChange={e => e.target.files?.[0] && upload(e.target.files[0], "ai")} disabled={uploading === "ai"} />
-            </div>
+        <div>
+          <Label>Foto plana (prenda) *</Label>
+          <div className="mt-2 border border-dashed border-border p-4 text-center">
+            {form.flat_image_url ? (
+              <img src={form.flat_image_url} alt="" className="max-h-40 mx-auto" />
+            ) : <p className="text-xs text-muted-foreground">Sube la foto plana de la prenda</p>}
+            <Input type="file" accept="image/*" className="mt-3"
+              onChange={e => e.target.files?.[0] && upload(e.target.files[0], "flat")} disabled={uploading === "flat"} />
           </div>
         </div>
 
