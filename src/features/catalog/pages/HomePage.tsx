@@ -1,73 +1,117 @@
 import { ArrowRight, MessageCircle, Send, ShoppingBag } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router";
-import portraitLg from "@/assets/img/home-portrait-860.webp";
-import portraitSm from "@/assets/img/home-portrait-480.webp";
 import jewelryLg from "@/assets/img/jewelry-1200.webp";
 import jewelrySm from "@/assets/img/jewelry-640.webp";
-import { COLLECTIONS, LATEST } from "@/config/navigation";
+import { HERO_PRESETS, type HeroPreset } from "@/config/heroPresets";
+import { COLLECTIONS } from "@/config/navigation";
 import { SITE, buildWhatsAppUrl } from "@/config/site";
 import { jewelryVisitMessage } from "@/features/checkout/whatsappMessage";
+import { heroImageSet, type HeroKey } from "@/features/settings/homeHero";
 import { useSiteSettings } from "@/features/settings/useSiteSettings";
 import { cx } from "@/lib/cx";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { ButtonAnchor, ButtonLink, TextLink } from "@/ui/Button";
+import type { CatalogFilter } from "../api";
 import { ProductCard } from "../components/ProductCard";
 import { useCatalog } from "../hooks";
 
-function Hero() {
+interface HomeHero extends Omit<HeroPreset, "label"> {
+  key: HeroKey;
+}
+
+/** Portada vigente: la temporada elegida en el panel con sus textos y foto personalizados. */
+function useHomeHero(): { hero: HomeHero; ready: boolean } {
+  const { featured, homeHero, isPending } = useSiteSettings();
+  const { label: _label, ...preset } = HERO_PRESETS[featured];
+  const custom = homeHero.overrides[featured] ?? {};
+  const title = custom.title ?? preset.title;
+  return {
+    ready: !isPending,
+    hero: {
+      ...preset,
+      key: featured,
+      title,
+      subtitle: custom.subtitle ?? preset.subtitle,
+      image: custom.image_url ? { ...heroImageSet(custom.image_url), alt: title } : preset.image,
+    },
+  };
+}
+
+function Hero({ hero }: { hero: HomeHero }) {
+  const festive = hero.tone === "festive";
   return (
     // En el celular la foto ocupa todo el ancho y el texto va encima; en pantallas grandes, lado a lado.
-    <section className="relative md:container md:grid md:grid-cols-12 md:items-center md:gap-10 md:pt-12">
-      <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 md:static md:col-span-5 md:p-0">
-        <p className="kicker text-bone-100! md:text-gold-700!">La boutique de {SITE.owner}</p>
-        <h1 className="mt-3 text-[2.75rem] leading-[1.02] text-bone-50 md:text-6xl md:text-wine-700">Nueva colección</h1>
-        <p className="mt-4 hidden max-w-sm text-lg text-ink-700 md:block">
-          Pocas piezas por temporada, con buena tela y buen corte. Pides aquí y lo confirmas con Verenice por WhatsApp.
-        </p>
-        {/* Crema sobre la foto en el celular; vino sobre el fondo hueso en pantallas grandes. */}
-        <ButtonLink
-          to={LATEST.path}
-          size="lg"
-          variant="cream"
-          className="mt-6 md:mt-8 md:bg-wine-700 md:text-bone-50 md:hover:bg-wine-800"
-        >
-          Ver catálogo
-        </ButtonLink>
+    <section className={cx("relative", festive && "md:bg-wine-900")}>
+      <div className={cx("relative md:container md:grid md:grid-cols-12 md:items-center md:gap-10", festive ? "md:py-14" : "md:pt-12")}>
+        <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 md:static md:col-span-5 md:p-0">
+          <p className={cx("kicker text-bone-100!", festive ? "md:text-gold-300!" : "md:text-gold-700!")}>{hero.kicker}</p>
+          <h1 className={cx("mt-3 text-[2.75rem] leading-[1.02] text-bone-50 md:text-6xl", !festive && "md:text-wine-700")}>
+            {hero.title}
+          </h1>
+          <p className={cx("mt-4 hidden max-w-sm text-lg md:block", festive ? "text-bone-100/85" : "text-ink-700")}>
+            {hero.subtitle}
+          </p>
+          {/* Crema sobre la foto (y sobre vino); vino sobre el fondo hueso en pantallas grandes. */}
+          <ButtonLink
+            to={hero.cta.to}
+            size="lg"
+            variant="cream"
+            className={cx("mt-6 md:mt-8", !festive && "md:bg-wine-700 md:text-bone-50 md:hover:bg-wine-800")}
+          >
+            {hero.cta.label}
+          </ButtonLink>
+        </div>
+        <figure className="relative md:col-span-6 md:col-start-7">
+          <img
+            key={hero.image.src}
+            src={hero.image.src}
+            srcSet={hero.image.srcSet || undefined}
+            sizes="(min-width: 768px) 46vw, 100vw"
+            alt={hero.image.alt}
+            width={800}
+            height={1000}
+            fetchPriority="high"
+            decoding="async"
+            className="aspect-[4/5] w-full bg-bone-200 object-cover md:rounded-xl"
+          />
+          {/* Degradado solo en la parte baja, para que el título se lea sobre la foto. */}
+          <div
+            aria-hidden
+            className={cx(
+              "absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t to-transparent md:hidden",
+              festive ? "from-wine-950/85 via-wine-950/35" : "from-ink-900/75 via-ink-900/30",
+            )}
+          />
+        </figure>
       </div>
-      <figure className="relative md:col-span-6 md:col-start-7">
-        <img
-          src={portraitLg}
-          srcSet={`${portraitSm} 480w, ${portraitLg} 860w`}
-          sizes="(min-width: 768px) 46vw, 100vw"
-          alt="Clienta sonriendo con suéter de punto color hueso y collares dorados"
-          width={860}
-          height={1075}
-          fetchPriority="high"
-          decoding="async"
-          className="aspect-[4/5] w-full bg-bone-200 object-cover md:rounded-xl"
-        />
-        {/* Degradado solo en la parte baja, para que el título se lea sobre la foto. */}
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink-900/75 via-ink-900/30 to-transparent md:hidden"
-        />
-      </figure>
     </section>
   );
 }
 
-function LatestRow() {
-  const { products, isLoading } = useCatalog(LATEST.filter, null, 4);
-  if (!isLoading && products.length === 0) return null;
+function HeroPlaceholder() {
+  return <div className="aspect-[4/5] w-full bg-bone-200 md:container md:mt-12 md:aspect-[12/5] md:rounded-xl" aria-busy="true" />;
+}
+
+interface ProductRowProps {
+  title: string;
+  filter: CatalogFilter;
+  to: string;
+  /** Qué mostrar si la temporada aún no tiene piezas. */
+  fallback?: React.ReactNode;
+}
+
+function ProductRow({ title, filter, to, fallback = null }: ProductRowProps) {
+  const { products, isLoading } = useCatalog(filter, null, 4);
+  if (!isLoading && products.length === 0) return fallback;
 
   return (
-    <section aria-labelledby="recien-llegado" className="container mt-10 md:mt-20">
+    <section aria-labelledby="fila-destacada" className="container mt-10 md:mt-20">
       <div className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 id="recien-llegado" className="text-2xl text-ink-900 md:text-4xl">
-          Recién llegado
+        <h2 id="fila-destacada" className="text-2xl text-ink-900 md:text-4xl">
+          {title}
         </h2>
-        <TextLink to={LATEST.path} className="shrink-0 text-sm">
+        <TextLink to={to} className="shrink-0 text-sm">
           Ver todo
         </TextLink>
       </div>
@@ -89,9 +133,19 @@ function LatestRow() {
   );
 }
 
-function CollectionsGrid() {
+/** Ruta de la colección destacada, para mostrarla primero. */
+const FEATURED_PATH: Partial<Record<HeroKey, string>> = {
+  primavera_verano: "/primavera-verano",
+  otono_invierno: "/otono-invierno",
+  navidad: "/navidad",
+};
+
+function CollectionsGrid({ featured }: { featured: HeroKey }) {
   const { christmasEnabled } = useSiteSettings();
-  const list = COLLECTIONS.filter((c) => !c.christmasOnly || christmasEnabled);
+  const first = FEATURED_PATH[featured];
+  const list = COLLECTIONS.filter((c) => !c.christmasOnly || christmasEnabled).sort(
+    (a, b) => Number(b.path === first) - Number(a.path === first),
+  );
   // Con un número impar, la primera tarjeta ocupa el ancho completo en el celular.
   const wideFirst = list.length % 2 === 1;
 
@@ -139,7 +193,7 @@ function CollectionsGrid() {
   );
 }
 
-function JewelryBand() {
+function JewelryBand({ festive }: { festive: boolean }) {
   return (
     <section aria-labelledby="joyeria-home" className="mt-16 bg-wine-800 text-bone-100 md:mt-28">
       <div className="container grid items-center gap-8 py-12 md:grid-cols-12 md:gap-10 md:py-20">
@@ -155,7 +209,7 @@ function JewelryBand() {
           className="aspect-[4/3] w-full rounded-xl object-cover md:col-span-6"
         />
         <div className="md:col-span-5 md:col-start-8">
-          <p className="kicker text-gold-300!">Joyería en oro y plata</p>
+          <p className="kicker text-gold-300!">{festive ? "Ideas para regalar" : "Joyería en oro y plata"}</p>
           <h2 id="joyeria-home" className="mt-3 text-[2rem] text-bone-50 md:text-5xl">
             Piezas que se eligen en persona
           </h2>
@@ -207,6 +261,7 @@ function HowToBuy() {
 
 export default function HomePage() {
   usePageMeta(null);
+  const { hero, ready } = useHomeHero();
   const { hash } = useLocation();
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -214,10 +269,16 @@ export default function HomePage() {
 
   return (
     <>
-      <Hero />
-      <LatestRow />
-      <CollectionsGrid />
-      <JewelryBand />
+      {ready ? <Hero hero={hero} /> : <HeroPlaceholder />}
+      {ready && (
+        <ProductRow
+          key={hero.key}
+          {...hero.row}
+          fallback={hero.row.filter.kind === "latest" ? null : <ProductRow {...HERO_PRESETS.novedades.row} />}
+        />
+      )}
+      <CollectionsGrid featured={hero.key} />
+      <JewelryBand festive={hero.tone === "festive"} />
       <HowToBuy />
     </>
   );

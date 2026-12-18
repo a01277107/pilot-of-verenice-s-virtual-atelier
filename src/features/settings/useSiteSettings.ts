@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { db } from "@/lib/supabase/rest";
+import { DEFAULT_HOME_HERO, HOME_HERO_KEY, parseHomeHero, resolveFeatured, type HomeHeroSetting } from "./homeHero";
 
 export interface SiteSettings {
   christmasEnabled: boolean;
+  homeHero: HomeHeroSetting;
 }
 
 export const settingsKey = ["site-settings"] as const;
@@ -12,7 +14,10 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
   if (error) throw error;
   const map = new Map((data ?? []).map((row) => [row.key, row.value]));
   const xmas = map.get("christmas_enabled");
-  return { christmasEnabled: xmas === true || xmas === "true" };
+  return {
+    christmasEnabled: xmas === true || xmas === "true",
+    homeHero: parseHomeHero(map.get(HOME_HERO_KEY)),
+  };
 }
 
 /**
@@ -21,8 +26,13 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
  */
 export function useSiteSettings() {
   const query = useQuery({ queryKey: settingsKey, queryFn: fetchSiteSettings, staleTime: 5 * 60_000 });
+  const christmasEnabled = query.data?.christmasEnabled ?? false;
+  const homeHero = query.data?.homeHero ?? DEFAULT_HOME_HERO;
   return {
     ...query,
-    christmasEnabled: query.data?.christmasEnabled ?? false,
+    christmasEnabled,
+    homeHero,
+    /** Temporada que la tienda presenta como principal ahora mismo. */
+    featured: resolveFeatured(homeHero.featured, christmasEnabled),
   };
 }

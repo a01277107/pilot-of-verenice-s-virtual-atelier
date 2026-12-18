@@ -13,7 +13,7 @@ export function useSetChristmasEnabled() {
     onMutate: async (enabled) => {
       await queryClient.cancelQueries({ queryKey: settingsKey });
       const previous = queryClient.getQueryData<SiteSettings>(settingsKey);
-      queryClient.setQueryData<SiteSettings>(settingsKey, { ...previous, christmasEnabled: enabled });
+      if (previous) queryClient.setQueryData<SiteSettings>(settingsKey, { ...previous, christmasEnabled: enabled });
       return { previous };
     },
     onError: (_err, _enabled, ctx) => {

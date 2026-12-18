@@ -10,7 +10,8 @@ import { Logo } from "./Logo";
 
 export function SiteHeader() {
   const { count } = useCart();
-  const { christmasEnabled } = useSiteSettings();
+  const { christmasEnabled, featured } = useSiteSettings();
+  const festive = featured === "navidad";
   const nav = mainNav(christmasEnabled);
   const { pathname } = useLocation();
   // El menú queda abierto solo en la ruta donde se abrió: al navegar se cierra solo.
@@ -35,9 +36,13 @@ export function SiteHeader() {
         href={buildWhatsAppUrl("Hola Verenice, tengo una pregunta sobre la tienda.")}
         target="_blank"
         rel="noopener noreferrer"
-        className="block bg-wine-800 px-4 py-2 text-center text-[0.8125rem] text-bone-100 hover:bg-wine-900"
+        className={cx(
+          "block px-4 py-2 text-center text-[0.8125rem] text-bone-100",
+          festive ? "bg-wine-900 hover:bg-wine-950" : "bg-wine-800 hover:bg-wine-900",
+        )}
       >
-        Pedidos y dudas por WhatsApp · <span className="tabular font-medium">{SITE.whatsappDisplay}</span>
+        {festive && <span className="text-gold-300">Edición Navideña · </span>}
+        Pedidos por WhatsApp · <span className="tabular font-medium">{SITE.whatsappDisplay}</span>
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line bg-bone-100/95 backdrop-blur-sm">
