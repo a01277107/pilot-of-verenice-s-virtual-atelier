@@ -227,10 +227,17 @@ export type Database = {
           _customer_name: string
           _customer_phone: string
           _items: Json
-          _notes: string
+          _notes: string | null
           _shipping_address: string
         }
-        Returns: string
+        Returns: Json
+      }
+      set_order_status: {
+        Args: {
+          _order_id: string
+          _status: string
+        }
+        Returns: undefined
       }
       has_role: {
         Args: {
