@@ -7,7 +7,7 @@ import { useCartLines } from "@/features/cart/availability";
 import { useCart } from "@/features/cart/cartContext";
 import { catalogKeys } from "@/features/catalog/api";
 import { formatPrice, pluralize } from "@/lib/format";
-import { supabase } from "@/lib/supabase/client";
+import { db } from "@/lib/supabase/rest";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { Button } from "@/ui/Button";
 import { Field, Input, Textarea } from "@/ui/Field";
@@ -107,7 +107,7 @@ export default function CheckoutPage() {
       address: form.address.trim(),
       notes: form.notes.trim(),
     };
-    const { data, error } = await supabase.rpc("create_order_with_items", {
+    const { data, error } = await db.rpc("create_order_with_items", {
       _customer_name: customer.name,
       _customer_phone: customer.phone,
       _shipping_address: customer.address,

@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase/client";
+import { db } from "@/lib/supabase/rest";
 import type { Product, ProductCategory, ProductVariant, Season } from "@/types/shop";
 import { compareSizes } from "./sizes";
 
@@ -38,7 +38,7 @@ export async function fetchCatalogPage(
   page: number,
   pageSize = PAGE_SIZE,
 ): Promise<CatalogPage> {
-  let query = supabase.from("products").select(SUMMARY_COLUMNS).eq("is_active", true);
+  let query = db.from("products").select(SUMMARY_COLUMNS).eq("is_active", true);
 
   switch (filter.kind) {
     case "season":
@@ -69,7 +69,7 @@ export async function fetchCatalogPage(
 
 /** Producto con sus variantes en una sola petición. */
 export async function fetchProduct(id: string): Promise<ProductWithVariants | null> {
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("products")
     .select("*, product_variants(id,product_id,size,color,stock)")
     .eq("id", id)

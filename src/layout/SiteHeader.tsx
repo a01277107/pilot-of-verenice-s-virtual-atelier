@@ -12,16 +12,19 @@ export function SiteHeader() {
   const { count } = useCart();
   const { christmasEnabled } = useSiteSettings();
   const nav = mainNav(christmasEnabled);
-  const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  // El menú queda abierto solo en la ruta donde se abrió: al navegar se cierra solo.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const setOpen = (next: boolean | ((v: boolean) => boolean)) =>
+    setOpenAt((cur) => ((typeof next === "function" ? next(cur === pathname) : next) ? pathname : null));
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Cierra el menú al navegar y con Escape.
-  useEffect(() => setOpen(false), [pathname]);
+  // Cierra el menú con Escape.
   useEffect(() => {
     if (!open) return;
     panelRef.current?.querySelector("a")?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);

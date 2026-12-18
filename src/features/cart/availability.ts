@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase/client";
+import { db } from "@/lib/supabase/rest";
 import type { CartItem } from "./cartStore";
 
 export interface VariantAvailability {
@@ -9,7 +9,7 @@ export interface VariantAvailability {
 }
 
 async function fetchAvailability(ids: string[]): Promise<Map<string, VariantAvailability>> {
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from("product_variants")
     .select("id,stock,product:products(price,is_active,is_jewelry)")
     .in("id", ids);

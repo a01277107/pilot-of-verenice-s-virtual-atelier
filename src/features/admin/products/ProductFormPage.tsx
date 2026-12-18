@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, Plus, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { catalogKeys } from "@/features/catalog/api";
@@ -32,50 +32,60 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+type EditableProduct = NonNullable<Awaited<ReturnType<typeof fetchProductForEdit>>>;
+
+function formFromProduct(p: EditableProduct): ProductFormState {
+  return {
+    title: p.title,
+    description: p.description ?? "",
+    price: String(Number(p.price)),
+    category: p.category,
+    season: p.season ?? "",
+    flat_image_url: p.flat_image_url,
+    ai_image_url: p.ai_image_url,
+    is_jewelry: p.is_jewelry,
+    is_christmas: p.is_christmas,
+    is_active: p.is_active,
+    variants: p.product_variants.length
+      ? p.product_variants.map((v) => ({ key: v.id, size: v.size, color: v.color, stock: String(v.stock) }))
+      : [newVariantRow()],
+  };
+}
+
+/** Carga el producto (si se edita) y monta el formulario ya con sus datos. */
 export default function ProductFormPage() {
   const { id } = useParams();
+  usePageMeta(id ? "Editar producto · Panel" : "Nuevo producto · Panel");
+  const existing = useQuery({
+    queryKey: adminKeys.product(id ?? ""),
+    queryFn: () => fetchProductForEdit(id!),
+    enabled: Boolean(id),
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  if (!id) return <ProductForm />;
+  if (existing.isLoading) return <p className="py-12 text-center text-ink-500">Cargando…</p>;
+  if (!existing.data) return <p className="py-12 text-center text-danger">No se encontró el producto.</p>;
+  return <ProductForm key={id} id={id} product={existing.data} />;
+}
+
+function ProductForm({ id, product }: { id?: string; product?: EditableProduct }) {
   const editing = Boolean(id);
-  usePageMeta(editing ? "Editar producto · Panel" : "Nuevo producto · Panel");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [form, setForm] = useState<ProductFormState>(emptyProductForm);
+  const [form, setForm] = useState<ProductFormState>(() => (product ? formFromProduct(product) : emptyProductForm()));
   const [errors, setErrors] = useState<ProductFormErrors>({});
   const [saving, setSaving] = useState(false);
   // Fotos guardadas al abrir y fotos subidas en esta sesión: lo que quede sin
   // usar al guardar (o todo lo subido al cancelar) se borra del almacenamiento.
-  const savedImages = useRef<string[]>([]);
+  const savedImages = useRef<string[]>(
+    [product?.flat_image_url, product?.ai_image_url].filter((u): u is string => Boolean(u)),
+  );
   const uploaded = useRef<string[]>([]);
 
-  const existing = useQuery({
-    queryKey: adminKeys.product(id ?? ""),
-    queryFn: () => fetchProductForEdit(id!),
-    enabled: editing,
-    staleTime: 0,
-  });
-
-  useEffect(() => {
-    const p = existing.data;
-    if (!p) return;
-    savedImages.current = [p.flat_image_url, p.ai_image_url].filter((u): u is string => Boolean(u));
-    setForm({
-      title: p.title,
-      description: p.description ?? "",
-      price: String(Number(p.price)),
-      category: p.category,
-      season: p.season ?? "",
-      flat_image_url: p.flat_image_url,
-      ai_image_url: p.ai_image_url,
-      is_jewelry: p.is_jewelry,
-      is_christmas: p.is_christmas,
-      is_active: p.is_active,
-      variants: p.product_variants.length
-        ? p.product_variants.map((v) => ({ key: v.id, size: v.size, color: v.color, stock: String(v.stock) }))
-        : [newVariantRow()],
-    });
-  }, [existing.data]);
-
-  const set = <K extends keyof ProductFormState>(key: K, value: ProductFormState[K]) =>
+  const set =<K extends keyof ProductFormState>(key: K, value: ProductFormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
   const setVariant = (key: string, field: "size" | "color" | "stock", value: string) =>
@@ -109,9 +119,6 @@ export default function ProductFormPage() {
       setSaving(false);
     }
   };
-
-  if (editing && existing.isLoading) return <p className="py-12 text-center text-ink-500">Cargando…</p>;
-  if (editing && !existing.data) return <p className="py-12 text-center text-danger">No se encontró el producto.</p>;
 
   const seasons = (Object.keys(SEASON_LABELS) as Season[]).filter((s) => s !== "navidad" || form.season === "navidad");
 

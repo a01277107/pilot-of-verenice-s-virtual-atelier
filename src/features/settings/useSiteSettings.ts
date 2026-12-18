@@ -1,14 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase/client";
+import { useQuery } from "@tanstack/react-query";
+import { db } from "@/lib/supabase/rest";
 
 export interface SiteSettings {
   christmasEnabled: boolean;
 }
 
-const settingsKey = ["site-settings"] as const;
+export const settingsKey = ["site-settings"] as const;
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
-  const { data, error } = await supabase.from("site_settings").select("key,value");
+  const { data, error } = await db.from("site_settings").select("key,value");
   if (error) throw error;
   const map = new Map((data ?? []).map((row) => [row.key, row.value]));
   const xmas = map.get("christmas_enabled");
@@ -25,24 +25,4 @@ export function useSiteSettings() {
     ...query,
     christmasEnabled: query.data?.christmasEnabled ?? false,
   };
-}
-
-export function useSetChristmasEnabled() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (enabled: boolean) => {
-      const { error } = await supabase.from("site_settings").upsert({ key: "christmas_enabled", value: enabled });
-      if (error) throw error;
-    },
-    onMutate: async (enabled) => {
-      await queryClient.cancelQueries({ queryKey: settingsKey });
-      const previous = queryClient.getQueryData<SiteSettings>(settingsKey);
-      queryClient.setQueryData<SiteSettings>(settingsKey, { ...previous, christmasEnabled: enabled });
-      return { previous };
-    },
-    onError: (_err, _enabled, ctx) => {
-      if (ctx?.previous) queryClient.setQueryData(settingsKey, ctx.previous);
-    },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKey }),
-  });
 }

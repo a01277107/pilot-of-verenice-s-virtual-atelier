@@ -1,0 +1,1 @@
+{"root":["./vite.config.ts","./vitest.config.ts","./supabase/tests/database.test.ts","./supabase/tests/shim.ts"],"version":"5.9.3"}

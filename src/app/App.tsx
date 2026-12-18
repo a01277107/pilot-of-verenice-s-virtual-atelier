@@ -61,7 +61,7 @@ export default function App() {
             >
               <Route path="/admin" element={<ProductsPage />} />
               <Route path="/admin/nuevo" element={<ProductFormPage />} />
-              <Route path="/admin/editar/:id" element={<ProductFormPage key="edit" />} />
+              <Route path="/admin/editar/:id" element={<ProductFormPage />} />
               <Route path="/admin/pedidos" element={<OrdersPage />} />
               <Route path="/admin/reportes" element={<ReportsPage />} />
             </Route>
