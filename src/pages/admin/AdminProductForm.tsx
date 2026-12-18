@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { deleteProductImages, uploadProductImage } from "@/lib/images/storage";
+import { formatBytes } from "@/lib/images/compress";
+import { catalogKeys } from "@/features/catalog/api";
 import { useNavigate, useParams } from "react-router";
 import { AdminLayout } from "@/components/AdminLayout";
 import { supabase } from "@/lib/supabase/client";
@@ -37,6 +41,11 @@ const AdminProductForm = () => {
   ]);
   const [showModal, setShowModal] = useState(false);
   const [variantToDelete, setVariantToDelete] = useState<number | null>(null);
+  const queryClient = useQueryClient();
+  // Imágenes guardadas al abrir el formulario y las subidas en esta sesión:
+  // permiten borrar del bucket lo que quede sin usar.
+  const savedImages = useRef<string[]>([]);
+  const uploadedImages = useRef<string[]>([]);
 
   const requestDeleteVariant = (index: number) => {
     setVariantToDelete(index);
@@ -62,6 +71,7 @@ const AdminProductForm = () => {
       (async () => {
         const { data: p } = await supabase.from("products").select("*").eq("id", id).maybeSingle();
         const { data: v } = await supabase.from("product_variants").select("*").eq("product_id", id);
+        if (p) savedImages.current = [p.flat_image_url, p.ai_image_url].filter((u): u is string => Boolean(u));
         if (p) setForm({
           title: p.title, description: p.description || "", price: Number(p.price),
           category: p.category, season: p.season || "",
@@ -75,14 +85,16 @@ const AdminProductForm = () => {
 
   const upload = async (file: File, kind: "flat" | "ai") => {
     setUploading(kind);
-    const ext = file.name.split(".").pop();
-    const path = `${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("products").upload(path, file);
-    if (error) { toast.error(error.message); setUploading(null); return; }
-    const { data } = supabase.storage.from("products").getPublicUrl(path);
-    setForm(f => ({ ...f, [kind === "flat" ? "flat_image_url" : "ai_image_url"]: data.publicUrl }));
-    setUploading(null);
-    toast.success("Imagen cargada");
+    try {
+      const result = await uploadProductImage(file);
+      uploadedImages.current.push(result.url);
+      setForm(f => ({ ...f, [kind === "flat" ? "flat_image_url" : "ai_image_url"]: result.url }));
+      toast.success(`Imagen optimizada: ${formatBytes(result.originalBytes)} → ${formatBytes(result.full.blob.size)}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo subir la imagen");
+    } finally {
+      setUploading(null);
+    }
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -208,6 +220,13 @@ const AdminProductForm = () => {
       }
     }
 
+    // Limpia del bucket las imágenes reemplazadas o subidas y no usadas.
+    const inUse = new Set([payload.flat_image_url, payload.ai_image_url]);
+    const unused = [...savedImages.current, ...uploadedImages.current].filter((u) => !inUse.has(u));
+    uploadedImages.current = [];
+    deleteProductImages(unused).catch(() => {});
+    queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+
     toast.success(editing ? "Producto actualizado" : "Producto creado");
     setLoading(false);
     navigate("/admin");
@@ -319,7 +338,7 @@ const AdminProductForm = () => {
           <Button type="submit" disabled={loading} className="bg-primary text-primary-foreground uppercase tracking-widest text-xs">
             {loading ? "Guardando…" : (editing ? "Actualizar" : "Crear producto")}
           </Button>
-          <Button type="button" variant="outline" onClick={() => navigate("/admin")}>Cancelar</Button>
+          <Button type="button" variant="outline" onClick={() => { deleteProductImages(uploadedImages.current).catch(() => {}); navigate("/admin"); }}>Cancelar</Button>
         </div>
 
         <ConfirmationModal

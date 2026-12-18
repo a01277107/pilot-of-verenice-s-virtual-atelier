@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useProduct } from "@/features/catalog/hooks";
+import { thumbUrlFor } from "@/lib/images/paths";
 import { useParams, Link } from "react-router";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ const ProductDetail = () => {
       color: selectedVariant.color,
       price: Number(product.price),
       quantity: 1,
-      image,
+      image: thumbUrlFor(image),
     });
     toast.success("Agregado al carrito");
   };
