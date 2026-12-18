@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Product } from "@/types/shop";
 
 interface Props { product: Product; }

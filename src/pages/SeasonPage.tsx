@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
 import { Layout } from "@/components/Layout";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 type AccessStatus = "checking" | "allowed" | "denied";
