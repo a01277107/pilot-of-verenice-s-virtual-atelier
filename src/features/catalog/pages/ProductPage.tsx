@@ -1,20 +1,19 @@
 import { ChevronLeft } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { toast } from "sonner";
+import { useRef, useState } from "react";
+import { Link, useParams } from "react-router";
 import { COLLECTIONS } from "@/config/navigation";
 import { buildWhatsAppUrl } from "@/config/site";
-import { useCart } from "@/features/cart/cartContext";
 import { jewelryVisitMessage, productQuestionMessage } from "@/features/checkout/whatsappMessage";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/format";
-import { thumbUrlFor } from "@/lib/images/paths";
 import { usePageMeta } from "@/lib/usePageMeta";
 import { Button, ButtonAnchor, TextLink } from "@/ui/Button";
 import { Picture } from "@/ui/Picture";
-import type { ProductVariant } from "@/types/shop";
 import type { ProductSummary, ProductWithVariants } from "../api";
+import { VariantOptions } from "../components/VariantOptions";
 import { useProduct } from "../hooks";
+import { useAddToCart } from "../useAddToCart";
+import { useVariantPicker } from "../useVariantPicker";
 
 function collectionFor(p: ProductSummary) {
   if (p.is_jewelry) return { path: "/joyeria", title: "Joyería" };
@@ -60,119 +59,9 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
   );
 }
 
-function OptionButtons({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: { value: string; available: boolean }[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <fieldset className="mt-7">
-      <legend className="text-sm font-medium text-ink-900">
-        {label}
-        {value && <span className="ml-2 font-normal text-ink-500">{value}</span>}
-      </legend>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            aria-pressed={value === o.value}
-            disabled={!o.available}
-            onClick={() => onChange(o.value)}
-            className={cx(
-              "min-h-11 min-w-12 rounded-lg border px-4 text-[0.9375rem] transition-colors",
-              value === o.value
-                ? "border-wine-700 bg-wine-700 text-bone-50"
-                : "border-line bg-bone-50 text-ink-900 hover:border-wine-600",
-              !o.available && "cursor-not-allowed border-dashed text-ink-300 line-through hover:border-line",
-            )}
-          >
-            {o.value}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-function useVariantPicker(variants: ProductVariant[]) {
-  const [size, setSize] = useState("");
-  const [color, setColor] = useState("");
-
-  const sizes = useMemo(() => {
-    const map = new Map<string, boolean>();
-    for (const v of variants) map.set(v.size, (map.get(v.size) ?? false) || v.stock > 0);
-    return [...map].map(([value, available]) => ({ value, available }));
-  }, [variants]);
-
-  // Con una sola opción disponible se elige sola (p. ej. talla «Única»).
-  const onlySize = sizes.filter((s) => s.available).length === 1 ? sizes.find((s) => s.available)!.value : "";
-  const effectiveSize = size || onlySize;
-
-  const colors = useMemo(() => {
-    const map = new Map<string, boolean>();
-    for (const v of variants) {
-      if (effectiveSize && v.size !== effectiveSize) continue;
-      map.set(v.color, (map.get(v.color) ?? false) || v.stock > 0);
-    }
-    return [...map].map(([value, available]) => ({ value, available }));
-  }, [variants, effectiveSize]);
-
-  const onlyColor = colors.filter((c) => c.available).length === 1 ? colors.find((c) => c.available)!.value : "";
-  const effectiveColor = colors.some((c) => c.value === color && c.available) ? color : onlyColor;
-  const selected = variants.find((v) => v.size === effectiveSize && v.color === effectiveColor && v.stock > 0) ?? null;
-
-  return {
-    sizes,
-    colors,
-    size: effectiveSize,
-    color: effectiveColor,
-    selected,
-    soldOut: sizes.every((s) => !s.available),
-    pickSize: (s: string) => {
-      setSize(s);
-      setColor("");
-    },
-    pickColor: setColor,
-  };
-}
-
 function PurchasePanel({ product }: { product: ProductWithVariants }) {
-  const { dispatch } = useCart();
-  const navigate = useNavigate();
   const picker = useVariantPicker(product.variants);
-  const image = product.ai_image_url || product.flat_image_url;
-
-  const add = () => {
-    if (!picker.selected) {
-      toast.error(picker.size ? "Elige un color" : "Elige tu talla");
-      return;
-    }
-    dispatch({
-      type: "add",
-      max: picker.selected.stock,
-      item: {
-        variant_id: picker.selected.id,
-        product_id: product.id,
-        product_title: product.title,
-        size: picker.selected.size,
-        color: picker.selected.color,
-        price: product.price,
-        quantity: 1,
-        image: thumbUrlFor(image),
-      },
-    });
-    toast.success("Agregado a tu bolsa", {
-      description: `${product.title} · ${picker.selected.size} · ${picker.selected.color}`,
-      action: { label: "Ver bolsa", onClick: () => navigate("/carrito") },
-    });
-  };
+  const addToCart = useAddToCart();
 
   if (picker.soldOut) {
     return (
@@ -185,21 +74,11 @@ function PurchasePanel({ product }: { product: ProductWithVariants }) {
 
   return (
     <>
-      {picker.sizes.length > 0 && (
-        <OptionButtons label="Talla" options={picker.sizes} value={picker.size} onChange={picker.pickSize} />
-      )}
-      {picker.colors.length > 0 && (
-        <OptionButtons label="Color" options={picker.colors} value={picker.color} onChange={picker.pickColor} />
-      )}
-      {picker.selected && picker.selected.stock <= 3 && (
-        <p className="mt-4 text-sm text-gold-700">
-          {picker.selected.stock === 1 ? "Queda 1 pieza" : `Quedan ${picker.selected.stock} piezas`} en esta talla y color.
-        </p>
-      )}
+      <VariantOptions picker={picker} />
 
       {/* En el celular la acción queda fija abajo, siempre a la mano. */}
       <div className="sticky bottom-0 z-20 -mx-5 mt-8 border-t border-line bg-bone-100/95 px-5 py-3 backdrop-blur-sm md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
-        <Button size="lg" block onClick={add}>
+        <Button size="lg" block onClick={() => addToCart(product, picker)}>
           Agregar a la bolsa · <span className="tabular">{formatPrice(product.price)}</span>
         </Button>
       </div>

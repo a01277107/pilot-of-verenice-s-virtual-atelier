@@ -51,7 +51,7 @@ export function ProductGrid({
     <>
       <div className={GRID}>
         {products.map((p, i) => (
-          <ProductCard key={p.id} product={p} priority={i < 4} />
+          <ProductCard key={p.id} product={p} priority={i < 4} quickAdd />
         ))}
       </div>
       {hasNextPage && (
