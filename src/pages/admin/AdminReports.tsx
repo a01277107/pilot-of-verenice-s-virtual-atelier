@@ -85,6 +85,7 @@ const AdminReports = () => {
       const { data: ords, error: oErr } = await supabase
         .from("orders")
         .select("id, total, created_at, customer_name")
+        .neq("status", "cancelled")
         .gte("created_at", start)
         .lt("created_at", end)
         .order("created_at", { ascending: false });
