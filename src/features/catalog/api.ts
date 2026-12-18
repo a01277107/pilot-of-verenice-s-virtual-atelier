@@ -67,8 +67,12 @@ export async function fetchCatalogPage(
   return { items, nextPage: items.length === pageSize ? page + 1 : undefined };
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Producto con sus variantes en una sola petición. */
 export async function fetchProduct(id: string): Promise<ProductWithVariants | null> {
+  // Enlaces mal copiados: no vale la pena preguntarle a la base de datos.
+  if (!UUID_RE.test(id)) return null;
   const { data, error } = await db
     .from("products")
     .select("*, product_variants(id,product_id,size,color,stock)")

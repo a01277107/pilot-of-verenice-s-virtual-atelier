@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import fs from "node:fs";
 import path from "node:path";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 
@@ -28,12 +29,25 @@ function htmlEnv(env: Record<string, string>): Plugin {
   };
 }
 
+/** Cabeceras de seguridad de vercel.json, para que `vite preview` se comporte como producción. */
+function productionHeaders(): Record<string, string> {
+  const config = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "vercel.json"), "utf8")) as {
+    headers: { source: string; headers: { key: string; value: string }[] }[];
+  };
+  const all = config.headers.find((h) => h.source === "/(.*)")?.headers ?? [];
+  return Object.fromEntries(all.filter((h) => h.key !== "Strict-Transport-Security")
+      .map((h) => [h.key, h.value.replace("; upgrade-insecure-requests", "")]));
+}
+
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), "VITE_"), ...process.env } as Record<string, string>;
   return {
     server: {
       host: "localhost",
       port: 8080,
+    },
+    preview: {
+      headers: productionHeaders(),
     },
     plugins: [react(), tailwindcss(), htmlEnv(env)],
     resolve: {
