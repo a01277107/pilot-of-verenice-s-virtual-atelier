@@ -1,91 +1,69 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
-const withTimeout = async <T,>(promiseLike: PromiseLike<T>, ms = 8000): Promise<T> => {
-  return await Promise.race([
-    Promise.resolve(promiseLike),
-    new Promise<T>((_, reject) => {
-      window.setTimeout(() => reject(new Error("timeout")), ms);
-    }),
-  ]);
-};
+type AccessStatus = "checking" | "allowed" | "denied";
 
+/**
+ * Guarda de UX para las rutas /admin. La seguridad real está en las políticas
+ * RLS de Supabase; esto solo evita mostrar el panel a quien no es admin.
+ *
+ * - Usa solo onAuthStateChange: el evento INITIAL_SESSION cubre la carga inicial.
+ * - Vuelve a verificar únicamente cuando cambia el usuario. TOKEN_REFRESHED o el
+ *   SIGNED_IN que se repite al volver a la pestaña ya no desmontan la página
+ *   (antes se perdía lo capturado en un formulario).
+ * - No se llama a Supabase dentro del callback (puede bloquear el cliente de
+ *   auth); la consulta se difiere con setTimeout.
+ */
 export const ProtectedRoute = () => {
   const location = useLocation();
-  const [checking, setChecking] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  const resolveAdminAccess = useCallback(async (sessionUserId?: string) => {
-    try {
-      const userId =
-        sessionUserId ??
-        (await withTimeout(supabase.auth.getSession())).data.session?.user.id;
-
-      if (!userId) {
-        setIsAdmin(false);
-        return;
-      }
-
-      const { data: roles, error } = await withTimeout(
-        supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", userId)
-          .eq("role", "admin")
-          .limit(1)
-      );
-
-      if (error) {
-        setIsAdmin(false);
-        return;
-      }
-
-      setIsAdmin(Boolean(roles && roles.length > 0));
-    } catch {
-      setIsAdmin(false);
-    } finally {
-      setChecking(false);
-    }
-  }, []);
+  const [status, setStatus] = useState<AccessStatus>("checking");
 
   useEffect(() => {
-    let mounted = true;
+    let active = true;
+    // undefined = aún no llega el primer evento de auth
+    let verifiedUser: string | null | undefined = undefined;
 
-    const checkSession = async () => {
-      if (!mounted) {
-        return;
-      }
+    const verifyAdmin = async (userId: string) => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .eq("role", "admin")
+        .limit(1);
 
-      await resolveAdminAccess();
+      // Ignorar si se desmontó o si el usuario cambió mientras se consultaba
+      if (!active || verifiedUser !== userId) return;
+      setStatus(!error && data && data.length > 0 ? "allowed" : "denied");
     };
-
-    checkSession();
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!mounted) {
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user.id ?? null;
+      if (userId === verifiedUser) return;
+      verifiedUser = userId;
+
+      if (!userId) {
+        setStatus("denied");
         return;
       }
 
-      if (!session) {
-        setIsAdmin(false);
-        setChecking(false);
-        return;
-      }
-
-      setChecking(true);
-      await resolveAdminAccess(session.user.id);
+      setStatus("checking");
+      setTimeout(() => {
+        verifyAdmin(userId).catch(() => {
+          if (active && verifiedUser === userId) setStatus("denied");
+        });
+      }, 0);
     });
 
     return () => {
-      mounted = false;
+      active = false;
       subscription.unsubscribe();
     };
-  }, [resolveAdminAccess]);
+  }, []);
 
-  if (checking) {
+  if (status === "checking") {
     return (
       <div className="min-h-screen grid place-items-center text-sm text-muted-foreground">
         Verificando sesión...
@@ -93,7 +71,7 @@ export const ProtectedRoute = () => {
     );
   }
 
-  if (!isAdmin) {
+  if (status === "denied") {
     return <Navigate to="/admin/login" replace state={{ from: location }} />;
   }
 
