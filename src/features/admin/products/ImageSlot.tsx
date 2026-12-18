@@ -68,7 +68,7 @@ export function ImageSlot({ label, hint, value, onChange, onUploaded }: ImageSlo
         <div className="space-y-2 pt-1">
           <label
             htmlFor={id}
-            className="inline-flex h-9 cursor-pointer items-center rounded-sm border border-wine-700/70 px-3.5 text-sm font-medium text-wine-700 hover:bg-wine-50"
+            className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-wine-700/70 px-3.5 text-sm font-medium text-wine-700 hover:bg-wine-50"
           >
             {value ? "Cambiar foto" : "Subir foto"}
           </label>

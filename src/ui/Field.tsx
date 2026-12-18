@@ -3,7 +3,7 @@ import { cx } from "@/lib/cx";
 
 // text-base (16 px) evita que iOS haga zoom al enfocar un campo.
 const control = cx(
-  "w-full rounded-sm border border-line bg-bone-50 px-3 text-base text-ink-900 placeholder:text-ink-300",
+  "w-full rounded-lg border border-line bg-bone-50 px-3 text-base text-ink-900 placeholder:text-ink-300",
   "transition-colors focus:border-wine-600 focus:outline-none focus:ring-2 focus:ring-wine-600/15",
   "disabled:opacity-60 aria-invalid:border-danger",
 );

@@ -18,13 +18,13 @@ export default function JewelryPage() {
           <div className="md:col-span-6">
             <p className="kicker text-gold-300!">Colección privada</p>
             <h1 className="mt-3 text-[2.5rem] text-bone-50 md:text-6xl">
-              Joyería en oro <em className="text-gold-300">y plata</em>
+              Joyería en oro y plata
             </h1>
             <p className="mt-4 max-w-md text-bone-100/90">
               Estas piezas no se compran en línea. Elige las que te gusten y agenda una visita: Verenice las lleva a tu
               casa para que las veas y las pruebes.
             </p>
-            <ButtonAnchor variant="onWine" className="mt-8" href={buildWhatsAppUrl(jewelryVisitMessage())}>
+            <ButtonAnchor variant="cream" size="lg" className="mt-8" href={buildWhatsAppUrl(jewelryVisitMessage())}>
               Agendar una visita por WhatsApp
             </ButtonAnchor>
           </div>
@@ -37,7 +37,7 @@ export default function JewelryPage() {
             height={900}
             fetchPriority="high"
             decoding="async"
-            className="aspect-[4/3] w-full object-cover md:col-span-6"
+            className="aspect-[4/3] w-full rounded-xl object-cover md:col-span-6"
           />
         </div>
       </section>
@@ -54,7 +54,7 @@ export default function JewelryPage() {
           isFetchingNextPage={catalog.isFetchingNextPage}
           onLoadMore={() => catalog.fetchNextPage()}
           empty={
-            <p className="font-serif text-2xl text-ink-700 italic">
+            <p className="font-serif text-2xl text-ink-700">
               Estamos fotografiando las piezas. Mientras tanto, pide tu visita por WhatsApp.
             </p>
           }

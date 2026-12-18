@@ -14,7 +14,7 @@ export default function OrderSentPage() {
     <div className="container max-w-xl py-16 text-center md:py-24">
       <p className="kicker">Folio {shortOrderId(state.orderId)}</p>
       <h1 className="mt-4 text-[2.5rem] text-wine-700 md:text-5xl">
-        ¡Gracias! <em className="text-ink-900">Ya separamos tus piezas.</em>
+        ¡Gracias! Ya separamos tus piezas.
       </h1>
       <p className="mt-5 text-lg text-ink-700">
         Tu pedido por <span className="tabular">{formatPrice(state.total)}</span> quedó registrado. Envía el mensaje

@@ -155,7 +155,7 @@ export default function OrdersPage() {
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
               className={cx(
-                "h-9 shrink-0 rounded-sm border px-3 text-sm",
+                "h-9 shrink-0 rounded-lg border px-3 text-sm",
                 tab === t.key ? "border-wine-700 bg-wine-700 text-bone-50" : "border-line bg-bone-50 text-ink-700 hover:border-wine-600",
               )}
             >

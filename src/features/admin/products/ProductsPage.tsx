@@ -91,7 +91,7 @@ export default function ProductsPage() {
               aria-pressed={filter === f.key}
               onClick={() => setFilter(f.key)}
               className={cx(
-                "h-9 rounded-sm border px-3 text-sm",
+                "h-9 rounded-lg border px-3 text-sm",
                 filter === f.key ? "border-wine-700 bg-wine-700 text-bone-50" : "border-line bg-bone-50 text-ink-700 hover:border-wine-600",
               )}
             >
@@ -147,7 +147,7 @@ export default function ProductsPage() {
                   onClick={() => toggle.mutate(p)}
                   disabled={busy}
                   className={cx(
-                    "hidden h-8 shrink-0 rounded-sm px-2.5 text-xs font-medium sm:inline-block",
+                    "hidden h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium sm:inline-block",
                     p.is_active ? "bg-success/10 text-success" : "bg-bone-200 text-ink-500",
                   )}
                   title="Cambiar visibilidad en la tienda"

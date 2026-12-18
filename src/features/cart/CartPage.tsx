@@ -13,7 +13,7 @@ function QuantityStepper({ line }: { line: CartLine }) {
   const max = line.stock ?? undefined;
   const set = (quantity: number) => dispatch({ type: "setQuantity", variantId: line.variant_id, quantity, max });
   return (
-    <div className="inline-flex h-10 items-center rounded-sm border border-line bg-bone-50">
+    <div className="inline-flex h-10 items-center rounded-lg border border-line bg-bone-50">
       <button
         type="button"
         aria-label="Quitar una"

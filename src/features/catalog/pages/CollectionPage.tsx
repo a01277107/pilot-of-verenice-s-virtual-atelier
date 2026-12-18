@@ -41,7 +41,7 @@ export default function CollectionPage({ collection }: { collection: CollectionD
         onLoadMore={() => catalog.fetchNextPage()}
         empty={
           <>
-            <p className="font-serif text-2xl text-ink-700 italic">
+            <p className="font-serif text-2xl text-ink-700">
               {category ? `Por ahora no hay ${CATEGORY_LABELS[category].toLowerCase()} aquí.` : "Pronto llegan piezas nuevas."}
             </p>
             <p className="mt-3">

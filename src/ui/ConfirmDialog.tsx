@@ -42,7 +42,7 @@ export function ConfirmDialog({
       onClick={(e) => {
         if (e.target === ref.current && !busy) onClose();
       }}
-      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-sm bg-bone-50 p-0 text-ink-900 backdrop:bg-ink-900/40"
+      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-xl bg-bone-50 p-0 text-ink-900 backdrop:bg-ink-900/40"
     >
       <div className="p-6">
         <h2 className="text-2xl text-wine-700">{title}</h2>

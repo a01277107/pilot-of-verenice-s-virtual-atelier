@@ -101,7 +101,7 @@ export function SiteHeader() {
                   <NavLink
                     to={item.to}
                     className={({ isActive }) =>
-                      cx("block py-3.5 font-serif text-2xl", isActive ? "text-wine-700 italic" : "text-ink-900")
+                      cx("block py-3.5 font-serif text-2xl", isActive ? "text-wine-700" : "text-ink-900")
                     }
                   >
                     {item.label}

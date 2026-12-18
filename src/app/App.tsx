@@ -72,7 +72,7 @@ export default function App() {
         position="top-center"
         toastOptions={{
           classNames: {
-            toast: "!rounded-sm !border-line !bg-bone-50 !font-sans !text-ink-900",
+            toast: "!rounded-xl !border-line !bg-bone-50 !font-sans !text-ink-900",
             description: "!text-ink-500",
             actionButton: "!bg-wine-700 !text-bone-50",
           },

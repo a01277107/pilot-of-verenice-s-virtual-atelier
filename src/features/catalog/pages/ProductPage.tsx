@@ -86,7 +86,7 @@ function OptionButtons({
             disabled={!o.available}
             onClick={() => onChange(o.value)}
             className={cx(
-              "min-h-11 min-w-12 rounded-sm border px-4 text-[0.9375rem] transition-colors",
+              "min-h-11 min-w-12 rounded-lg border px-4 text-[0.9375rem] transition-colors",
               value === o.value
                 ? "border-wine-700 bg-wine-700 text-bone-50"
                 : "border-line bg-bone-50 text-ink-900 hover:border-wine-600",
@@ -177,7 +177,7 @@ function PurchasePanel({ product }: { product: ProductWithVariants }) {
   if (picker.soldOut) {
     return (
       <div className="mt-8 border-t border-line pt-6">
-        <p className="font-serif text-xl text-ink-700 italic">Esta pieza se agotó.</p>
+        <p className="font-serif text-xl text-ink-700">Esta pieza se agotó.</p>
         <p className="mt-2 text-ink-500">Pregunta por WhatsApp si volverá a llegar o por algo parecido.</p>
       </div>
     );
@@ -265,7 +265,7 @@ export default function ProductPage() {
             ) : product ? (
               <PurchasePanel product={product} />
             ) : (
-              <div className="mt-8 h-40 animate-pulse bg-bone-200" aria-busy="true" />
+              <div className="mt-8 h-40 animate-pulse rounded-xl bg-bone-200" aria-busy="true" />
             )}
 
             {!shown.is_jewelry && (
