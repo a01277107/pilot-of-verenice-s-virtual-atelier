@@ -46,7 +46,7 @@ function Hero({ hero }: { hero: HomeHero }) {
       <div className={cx("relative md:container md:grid md:grid-cols-12 md:items-center md:gap-10", festive ? "md:py-14" : "md:pt-12")}>
         <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-8 md:static md:col-span-5 md:p-0">
           <p className={cx("kicker text-bone-100!", festive ? "md:text-gold-300!" : "md:text-gold-700!")}>{hero.kicker}</p>
-          <h1 className={cx("mt-3 text-[2.75rem] leading-[1.02] text-bone-50 md:text-6xl", !festive && "md:text-wine-700")}>
+          <h1 className={cx("mt-3 text-[2.375rem] leading-[1.05] text-bone-50 md:text-[3.5rem]", !festive && "md:text-wine-700")}>
             {hero.title}
           </h1>
           <p className={cx("mt-4 hidden max-w-sm text-lg md:block", festive ? "text-bone-100/85" : "text-ink-700")}>

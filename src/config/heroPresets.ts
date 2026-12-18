@@ -3,7 +3,6 @@ import portraitSm from "@/assets/img/home-portrait-480.webp";
 import type { CatalogFilter } from "@/features/catalog/api";
 import type { HeroKey } from "@/features/settings/homeHero";
 import { COLLECTIONS, LATEST, type CollectionDef } from "./navigation";
-import { SITE } from "./site";
 
 export interface HeroPreset {
   /** Nombre en el panel. */
@@ -32,8 +31,8 @@ const xmas = collection("/navidad");
 export const HERO_PRESETS: Record<HeroKey, HeroPreset> = {
   novedades: {
     label: "Novedades",
-    kicker: `La boutique de ${SITE.owner}`,
-    title: "Nueva colección",
+    kicker: "Nueva colección",
+    title: "Ropa elegida a mano, para tu día a día.",
     subtitle: "Pocas piezas por temporada, con buena tela y buen corte. Pides aquí y lo confirmas con Verenice por WhatsApp.",
     cta: { label: "Ver catálogo", to: LATEST.path },
     image: {
