@@ -73,7 +73,7 @@ function Hero({ hero }: { hero: HomeHero }) {
             height={1000}
             fetchPriority="high"
             decoding="async"
-            className="aspect-[4/5] w-full bg-bone-200 object-cover md:rounded-xl"
+            className="aspect-[4/5] w-full bg-bone-300 object-cover md:rounded-xl"
           />
           {/* Degradado solo en la parte baja, para que el título se lea sobre la foto. */}
           <div
@@ -90,7 +90,7 @@ function Hero({ hero }: { hero: HomeHero }) {
 }
 
 function HeroPlaceholder() {
-  return <div className="aspect-[4/5] w-full bg-bone-200 md:container md:mt-12 md:aspect-[12/5] md:rounded-xl" aria-busy="true" />;
+  return <div className="aspect-[4/5] w-full bg-bone-300 md:container md:mt-12 md:aspect-[12/5] md:rounded-xl" aria-busy="true" />;
 }
 
 interface ProductRowProps {
@@ -120,7 +120,7 @@ function ProductRow({ title, filter, to, fallback = null }: ProductRowProps) {
         {isLoading
           ? Array.from({ length: 4 }, (_, i) => (
               <div key={i} className="w-[62vw] max-w-64 shrink-0 md:w-auto md:max-w-none">
-                <div className="aspect-[4/5] animate-pulse rounded-xl bg-bone-200" />
+                <div className="aspect-[4/5] animate-pulse rounded-xl bg-bone-300" />
               </div>
             ))
           : products.map((p) => (
@@ -160,7 +160,7 @@ function CollectionsGrid({ featured }: { featured: HeroKey }) {
           return (
             <li key={c.path} className={cx(wide && "col-span-2 md:col-span-1")}>
               <Link to={c.path} className="group block">
-                <div className="overflow-hidden rounded-xl bg-bone-200">
+                <div className="overflow-hidden rounded-xl bg-bone-300">
                   {c.image && (
                     <img
                       src={c.image.sm}

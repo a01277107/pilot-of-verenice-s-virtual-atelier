@@ -16,7 +16,7 @@ export function CategoryTabs({ categories, value, onChange }: CategoryTabsProps)
   ];
 
   return (
-    <div className="sticky top-16 z-30 -mx-5 mb-8 border-b border-line bg-bone-100/95 backdrop-blur-sm md:mx-0">
+    <div className="sticky top-16 z-30 -mx-5 mb-8 border-b border-line bg-page/95 backdrop-blur-sm md:mx-0">
       <div className="scrollbar-none flex gap-6 overflow-x-auto px-5 md:px-0" role="toolbar" aria-label="Filtrar por tipo de prenda">
         {options.map((o) => {
           const active = o.key === value;

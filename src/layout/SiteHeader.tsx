@@ -45,7 +45,7 @@ export function SiteHeader() {
         Pedidos por WhatsApp · <span className="tabular font-medium">{SITE.whatsappDisplay}</span>
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-bone-100/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-line bg-page/95 backdrop-blur-sm">
         <div className="container flex h-16 items-center justify-between gap-4">
           <button
             type="button"
@@ -97,7 +97,7 @@ export function SiteHeader() {
           id="menu-movil"
           ref={panelRef}
           hidden={!open}
-          className="border-t border-line bg-bone-100 lg:hidden"
+          className="border-t border-line bg-page lg:hidden"
         >
           <nav aria-label="Menú" className="container py-3">
             <ul>

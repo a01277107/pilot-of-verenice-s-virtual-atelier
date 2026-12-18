@@ -50,7 +50,7 @@ function OrderSummary() {
   return (
     <>
       {/* Celular: resumen plegable para que el formulario quede arriba. */}
-      <details className="group border border-line bg-bone-50 md:hidden">
+      <details className="group rounded-xl border border-line bg-bone-50 md:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between p-4">
           <span className="text-[0.9375rem]">
             Tu pedido · {pluralize(count, "pieza")}{" "}
@@ -61,7 +61,7 @@ function OrderSummary() {
         <div className="border-t border-line px-4">{list}</div>
       </details>
 
-      <div className="hidden border border-line bg-bone-50 p-6 md:block md:sticky md:top-24">
+      <div className="hidden rounded-xl border border-line bg-bone-50 p-6 md:block md:sticky md:top-24">
         <h2 className="text-2xl">Tu pedido</h2>
         <div className="mt-2">{list}</div>
         <div className="mt-2 flex items-baseline justify-between border-t border-line pt-4">

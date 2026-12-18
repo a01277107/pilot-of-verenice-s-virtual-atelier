@@ -86,9 +86,9 @@ export default function CartPage() {
             >
               <Link to={`/producto/${line.product_id}`} className="w-20 shrink-0 sm:w-24">
                 {line.image ? (
-                  <img src={line.image} alt="" loading="lazy" className="aspect-[4/5] w-full bg-bone-200 object-cover" />
+                  <img src={line.image} alt="" loading="lazy" className="aspect-[4/5] w-full bg-bone-300 object-cover" />
                 ) : (
-                  <div className="aspect-[4/5] w-full bg-bone-200" />
+                  <div className="aspect-[4/5] w-full bg-bone-300" />
                 )}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">

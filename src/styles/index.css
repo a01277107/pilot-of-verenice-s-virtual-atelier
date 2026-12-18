@@ -61,6 +61,9 @@
   --color-gold-500: #b08d57;
   --color-gold-700: #7a5d33;
 
+  /* Fondo de la tienda: hueso cálido. El panel admin conserva bone-100. */
+  --color-page: #efe6d7;
+
   /* Neutros cálidos */
   --color-ink-900: #2a2421;
   --color-ink-700: #4a413c;
@@ -97,7 +100,7 @@
     scroll-padding-top: 5rem;
   }
   body {
-    background: var(--color-bone-100);
+    background: var(--color-page);
     color: var(--color-ink-900);
     font-family: var(--font-sans);
     font-size: 1rem;

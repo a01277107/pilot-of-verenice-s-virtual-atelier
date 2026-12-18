@@ -77,7 +77,7 @@ function PurchasePanel({ product }: { product: ProductWithVariants }) {
       <VariantOptions picker={picker} />
 
       {/* En el celular la acción queda fija abajo, siempre a la mano. */}
-      <div className="sticky bottom-0 z-20 -mx-5 mt-8 border-t border-line bg-bone-100/95 px-5 py-3 backdrop-blur-sm md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
+      <div className="sticky bottom-0 z-20 -mx-5 mt-8 border-t border-line bg-page/95 px-5 py-3 backdrop-blur-sm md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
         <Button size="lg" block onClick={() => addToCart(product, picker)}>
           Agregar a la bolsa · <span className="tabular">{formatPrice(product.price)}</span>
         </Button>
@@ -140,7 +140,7 @@ export default function ProductPage() {
             ) : product ? (
               <PurchasePanel product={product} />
             ) : (
-              <div className="mt-8 h-40 animate-pulse rounded-xl bg-bone-200" aria-busy="true" />
+              <div className="mt-8 h-40 animate-pulse rounded-xl bg-bone-300" aria-busy="true" />
             )}
 
             {!shown.is_jewelry && (

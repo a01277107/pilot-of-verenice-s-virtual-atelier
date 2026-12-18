@@ -15,7 +15,7 @@ interface PictureProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> 
 export function Picture({ src, alt, ratio = "4/5", priority, className, frameClassName, ...props }: PictureProps) {
   const [loaded, setLoaded] = useState(false);
   return (
-    <div className={cx("relative overflow-hidden bg-bone-200", frameClassName)} style={{ aspectRatio: ratio }}>
+    <div className={cx("relative overflow-hidden bg-bone-300", frameClassName)} style={{ aspectRatio: ratio }}>
       {src ? (
         <img
           src={src}
