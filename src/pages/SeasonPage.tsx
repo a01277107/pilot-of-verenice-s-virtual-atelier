@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Navigate, useParams } from "react-router";
-import { supabase } from "@/integrations/supabase/client";
-import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
+import { Navigate } from "react-router";
+import { useSiteSettings } from "@/features/settings/useSiteSettings";
+import { useCatalog } from "@/features/catalog/hooks";
 import { Layout } from "@/components/Layout";
 import { ProductCard } from "@/components/ProductCard";
 import {
-  Product, Season, ProductCategory, SEASON_LABELS,
+  Season, ProductCategory, SEASON_LABELS,
   CATEGORY_LABELS, SPRING_SUMMER_CATS, FALL_WINTER_CATS,
 } from "@/types/shop";
 import { Button } from "@/components/ui/button";
@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/button";
 interface Props { season: Season; }
 
 const SeasonPage = ({ season }: Props) => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<ProductCategory | "all">("all");
-  const params = useParams();
-  const { enabled: xmasEnabled, loading: xmasLoading } = useChristmasEnabled();
+  const { christmasEnabled: xmasEnabled, isLoading: xmasLoading } = useSiteSettings();
+  const { products: filtered, isLoading: loading } = useCatalog(
+    season === "navidad" ? { kind: "christmas" } : { kind: "season", season },
+    filter === "all" ? null : filter,
+  );
 
   const cats = season === "primavera_verano"
     ? SPRING_SUMMER_CATS
@@ -29,23 +30,6 @@ const SeasonPage = ({ season }: Props) => {
     document.title = `${SEASON_LABELS[season]} — V' Boutique`;
   }, [season]);
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      let q = supabase.from("products").select("*").eq("is_active", true);
-      if (season === "navidad") {
-        q = q.eq("is_christmas", true);
-      } else {
-        q = q.eq("season", season).eq("is_christmas", false);
-      }
-      const { data, error } = await q.order("created_at", { ascending: false });
-      if (!error && data) setProducts(data as Product[]);
-      setLoading(false);
-    };
-    load();
-  }, [season, params]);
-
-  const filtered = filter === "all" ? products : products.filter(p => p.category === filter);
 
   if (season === "navidad" && !xmasLoading && !xmasEnabled) {
     return <Navigate to="/" replace />;

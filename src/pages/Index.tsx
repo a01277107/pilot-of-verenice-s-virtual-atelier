@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Gem } from "lucide-react";
-import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
+import { useSiteSettings } from "@/features/settings/useSiteSettings";
 import heroImg from "@/assets/hero-lifestyle.jpg";
 import jewelryImg from "@/assets/jewelry-hero.jpg";
 import springImg from "@/assets/season-spring.jpg";
@@ -11,7 +11,7 @@ import fallImg from "@/assets/season-fall.jpg";
 import xmasImg from "@/assets/season-christmas.jpg";
 
 const Index = () => {
-  const { enabled: xmasEnabled } = useChristmasEnabled();
+  const { christmasEnabled: xmasEnabled } = useSiteSettings();
 
   useEffect(() => {
     document.title = "V' Boutique by Verenice — Moda y Joyería de Lujo";

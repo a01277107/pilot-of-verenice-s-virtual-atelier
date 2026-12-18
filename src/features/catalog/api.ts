@@ -1,0 +1,87 @@
+import { supabase } from "@/lib/supabase/client";
+import type { Product, ProductCategory, ProductVariant, Season } from "@/types/shop";
+
+/** Columnas que necesita una tarjeta de producto (nada de descripciones largas). */
+const SUMMARY_COLUMNS =
+  "id,title,price,category,season,flat_image_url,ai_image_url,is_christmas,is_jewelry,created_at";
+
+export const PAGE_SIZE = 24;
+
+export type ProductSummary = Pick<
+  Product,
+  "id" | "title" | "price" | "category" | "season" | "flat_image_url" | "ai_image_url" | "is_christmas" | "is_jewelry"
+>;
+
+export type ProductWithVariants = Product & { variants: ProductVariant[] };
+
+export type CatalogFilter =
+  | { kind: "season"; season: Exclude<Season, "navidad"> }
+  | { kind: "christmas" }
+  | { kind: "jewelry" }
+  | { kind: "latest" };
+
+export interface CatalogPage {
+  items: ProductSummary[];
+  nextPage: number | undefined;
+}
+
+export const catalogKeys = {
+  all: ["catalog"] as const,
+  list: (filter: CatalogFilter, category: ProductCategory | null) => ["catalog", "list", filter, category] as const,
+  detail: (id: string) => ["catalog", "detail", id] as const,
+};
+
+export async function fetchCatalogPage(
+  filter: CatalogFilter,
+  category: ProductCategory | null,
+  page: number,
+  pageSize = PAGE_SIZE,
+): Promise<CatalogPage> {
+  let query = supabase.from("products").select(SUMMARY_COLUMNS).eq("is_active", true);
+
+  switch (filter.kind) {
+    case "season":
+      query = query.eq("season", filter.season).eq("is_christmas", false).eq("is_jewelry", false);
+      break;
+    case "christmas":
+      query = query.eq("is_christmas", true).eq("is_jewelry", false);
+      break;
+    case "jewelry":
+      query = query.eq("is_jewelry", true);
+      break;
+    case "latest":
+      query = query.eq("is_jewelry", false);
+      break;
+  }
+  if (category) query = query.eq("category", category);
+
+  const from = page * pageSize;
+  const { data, error } = await query
+    .order("created_at", { ascending: false })
+    .order("id")
+    .range(from, from + pageSize - 1);
+  if (error) throw error;
+
+  const items = (data ?? []).map((p) => ({ ...p, price: Number(p.price) })) as ProductSummary[];
+  return { items, nextPage: items.length === pageSize ? page + 1 : undefined };
+}
+
+/** Producto con sus variantes en una sola petición. */
+export async function fetchProduct(id: string): Promise<ProductWithVariants | null> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*, product_variants(id,product_id,size,color,stock)")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const { product_variants, ...product } = data;
+  return {
+    ...(product as Product),
+    price: Number(product.price),
+    variants: [...(product_variants ?? [])].sort(
+      (a, b) => a.size.localeCompare(b.size, "es", { numeric: true }) || a.color.localeCompare(b.color, "es"),
+    ),
+  };
+}

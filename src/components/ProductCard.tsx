@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { Product } from "@/types/shop";
+import type { ProductSummary } from "@/features/catalog/api";
 
-interface Props { product: Product; }
+interface Props { product: ProductSummary; }
 
 export const ProductCard = ({ product }: Props) => {
   const image = product.ai_image_url || product.flat_image_url;

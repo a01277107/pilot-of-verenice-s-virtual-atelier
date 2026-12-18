@@ -5,13 +5,13 @@ import { Logo } from "./Logo";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
+import { useSiteSettings } from "@/features/settings/useSiteSettings";
 
 export const Header = () => {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const location = useLocation();
-  const { enabled: xmasEnabled } = useChristmasEnabled();
+  const { christmasEnabled: xmasEnabled } = useSiteSettings();
 
   const navItems = [
     { to: "/primavera-verano", label: "Primavera / Verano" },

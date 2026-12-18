@@ -1,21 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
-import { Product } from "@/types/shop";
+import { useCatalog } from "@/features/catalog/hooks";
 import { Gem } from "lucide-react";
 import jewelryImg from "@/assets/jewelry-hero.jpg";
 import { buildWhatsAppUrl } from "@/config/site";
 
 const Jewelry = () => {
-  const [products, setProducts] = useState<Product[]>([]);
+  const { products } = useCatalog({ kind: "jewelry" });
 
   useEffect(() => {
     document.title = "Joyería de Lujo — V' Boutique";
-    supabase.from("products").select("*").eq("is_active", true).eq("is_jewelry", true)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => { if (data) setProducts(data as Product[]); });
   }, []);
 
   const generalMsg = "Hola Verenice 👋, me interesa solicitar una exhibición privada en domicilio de su colección de joyería en oro y plata.";

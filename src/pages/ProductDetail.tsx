@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
+import { useProduct } from "@/features/catalog/hooks";
 import { useParams, Link } from "react-router";
-import { supabase } from "@/integrations/supabase/client";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Product, ProductVariant } from "@/types/shop";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
@@ -12,24 +11,10 @@ import { buildWhatsAppUrl } from "@/config/site";
 const ProductDetail = () => {
   const { id } = useParams();
   const { addItem } = useCart();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [size, setSize] = useState<string>("");
   const [color, setColor] = useState<string>("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!id) return;
-    const load = async () => {
-      setLoading(true);
-      const { data: p } = await supabase.from("products").select("*").eq("id", id).maybeSingle();
-      const { data: v } = await supabase.from("product_variants").select("*").eq("product_id", id);
-      if (p) setProduct(p as Product);
-      if (v) setVariants(v as ProductVariant[]);
-      setLoading(false);
-    };
-    load();
-  }, [id]);
+  const { data: product, isLoading: loading } = useProduct(id);
+  const variants = product?.variants ?? [];
 
   useEffect(() => {
     if (product) document.title = `${product.title} — V' Boutique`;

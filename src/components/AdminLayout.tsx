@@ -4,17 +4,22 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { Switch } from "@/components/ui/switch";
 import { LogOut, Package, ShoppingCart, Plus, BarChart3, Sparkles } from "lucide-react";
-import { useChristmasEnabled } from "@/hooks/useChristmasEnabled";
+import { useSetChristmasEnabled, useSiteSettings } from "@/features/settings/useSiteSettings";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase/client";
 
 export const AdminLayout = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
-  const { enabled: xmasEnabled, setChristmasEnabled } = useChristmasEnabled();
+  const { christmasEnabled: xmasEnabled } = useSiteSettings();
+  const setChristmas = useSetChristmasEnabled();
 
   const toggleXmas = async (v: boolean) => {
-    await setChristmasEnabled(v);
-    toast.success(v ? "Sección Navidad activada" : "Sección Navidad oculta");
+    try {
+      await setChristmas.mutateAsync(v);
+      toast.success(v ? "Sección Navidad activada" : "Sección Navidad oculta");
+    } catch {
+      toast.error("No se pudo cambiar la sección Navidad");
+    }
   };
 
   const exitAdmin = async () => {
