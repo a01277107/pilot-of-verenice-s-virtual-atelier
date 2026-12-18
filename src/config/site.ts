@@ -14,9 +14,9 @@ export const SITE = {
    */
   privacy: {
     /** Nombre completo de la persona responsable de los datos. */
-    responsible: "Verenice" as string,
+    responsible: "Verenice Escamilla Arteaga" as string,
     /** Domicilio para oír y recibir notificaciones, p. ej. "Calle, número, colonia, C.P., municipio, estado". */
-    domicile: null as string | null,
+    domicile: "Santos Degollado #59, Col. Centro, C.P. 42730, Progreso de Obregón, Hidalgo" as string | null,
     updatedAt: "17 de diciembre de 2026",
   },
 } as const;
