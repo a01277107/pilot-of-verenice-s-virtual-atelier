@@ -193,7 +193,7 @@ function CollectionsGrid({ featured }: { featured: HeroKey }) {
   );
 }
 
-function JewelryBand({ festive }: { festive: boolean }) {
+function JewelryBand() {
   return (
     <section aria-labelledby="joyeria-home" className="mt-16 bg-wine-800 text-bone-100 md:mt-28">
       <div className="container grid items-center gap-8 py-12 md:grid-cols-12 md:gap-10 md:py-20">
@@ -209,7 +209,11 @@ function JewelryBand({ festive }: { festive: boolean }) {
           className="aspect-[4/3] w-full rounded-xl object-cover md:col-span-6"
         />
         <div className="md:col-span-5 md:col-start-8">
-          <p className="kicker text-gold-300!">{festive ? "Ideas para regalar" : "Joyería en oro y plata"}</p>
+          {/* Cada frase se mantiene entera: en el celular el salto cae en el punto. */}
+          <p className="kicker text-gold-300!">
+            <span className="whitespace-nowrap">Joyería en oro y plata</span> ·{" "}
+            <span className="whitespace-nowrap">Ideas para regalar</span>
+          </p>
           <h2 id="joyeria-home" className="mt-3 text-[2rem] text-bone-50 md:text-5xl">
             Piezas que se eligen en persona
           </h2>
@@ -278,7 +282,7 @@ export default function HomePage() {
         />
       )}
       <CollectionsGrid featured={hero.key} />
-      <JewelryBand festive={hero.tone === "festive"} />
+      <JewelryBand />
       <HowToBuy />
     </>
   );
