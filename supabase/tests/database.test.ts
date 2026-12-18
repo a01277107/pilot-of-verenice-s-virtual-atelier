@@ -1,4 +1,6 @@
 // @vitest-environment node
+import fs from "node:fs";
+import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ADMIN_ID, PRODUCT, USER_ID, VARIANT, createTestDatabase, orderSql } from "./shim";
 
@@ -117,5 +119,23 @@ describe("storage", () => {
     );
     expect(Number(rows[0].file_size_limit)).toBe(1_048_576);
     expect(rows[0].allowed_mime_types).toEqual(["image/webp", "image/jpeg"]);
+  });
+});
+
+describe("limpieza de pruebas de carga", () => {
+  it("el SQL de loadtests/README.md devuelve el stock y cancela los pedidos de k6", async () => {
+    const readme = fs.readFileSync(path.resolve(import.meta.dirname, "../../loadtests/README.md"), "utf8");
+    const cleanup = readme.slice(readme.indexOf("Limpieza en staging")).match(/```sql\n([\s\S]*?)```/)![1];
+
+    const before = await t.stockOf(VARIANT.active);
+    await anon(
+      `SELECT public.create_order_with_items('Prueba de carga', '7719990000', 'Dirección de prueba', 'k6 load test', '${JSON.stringify([{ variant_id: VARIANT.active, quantity: 1 }])}'::jsonb)`,
+    );
+    expect(await t.stockOf(VARIANT.active)).toBe(before - 1);
+
+    await t.db.exec(cleanup);
+    expect(await t.stockOf(VARIANT.active)).toBe(before);
+    const { rows } = await t.db.query<{ status: string }>("SELECT status FROM public.orders WHERE notes = 'k6 load test'");
+    expect(rows.map((r) => r.status)).toEqual(["cancelled"]);
   });
 });
