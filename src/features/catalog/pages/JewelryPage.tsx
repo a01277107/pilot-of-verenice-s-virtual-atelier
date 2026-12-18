@@ -6,6 +6,7 @@ import { usePageMeta } from "@/lib/usePageMeta";
 import { ButtonAnchor } from "@/ui/Button";
 import { ProductGrid } from "../components/ProductGrid";
 import { useCatalog } from "../hooks";
+import { BackButton } from "@/ui/BackButton";
 
 export default function JewelryPage() {
   usePageMeta("Joyería en oro y plata", "Piezas en oro y plata para ver en persona. Agenda una visita con Verenice.");
@@ -14,7 +15,10 @@ export default function JewelryPage() {
   return (
     <>
       <section className="bg-wine-800 text-bone-100">
-        <div className="container grid items-center gap-8 py-12 md:grid-cols-12 md:py-16">
+        <div className="container grid items-center gap-8 pt-3 pb-12 md:grid-cols-12 md:pt-6 md:pb-16">
+          <div className="md:col-span-12">
+            <BackButton fallback="/" tone="bone" />
+          </div>
           <div className="md:col-span-6">
             <p className="kicker text-gold-300!">Colección privada</p>
             <h1 className="mt-3 text-[2.5rem] text-bone-50 md:text-6xl">

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { cx } from "@/lib/cx";
 import { formatPrice, pluralize } from "@/lib/format";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { BackButton } from "@/ui/BackButton";
 import { ButtonLink, TextLink } from "@/ui/Button";
 import { useCartLines, type CartLine } from "./availability";
 import { useCart } from "./cartContext";
@@ -57,19 +58,23 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="container py-20 text-center md:py-28">
-        <h1 className="text-4xl text-wine-700 md:text-5xl">Tu bolsa está vacía</h1>
-        <p className="mt-4 text-ink-500">Cuando agregues piezas aparecerán aquí.</p>
-        <ButtonLink to="/novedades" className="mt-8">
-          Ver lo nuevo
-        </ButtonLink>
+      <div className="container pt-3 pb-20 md:pt-6 md:pb-28">
+        <BackButton fallback="/" />
+        <div className="pt-14 text-center md:pt-20">
+          <h1 className="text-4xl text-wine-700 md:text-5xl">Tu bolsa está vacía</h1>
+          <p className="mt-4 text-ink-500">Cuando agregues piezas aparecerán aquí.</p>
+          <ButtonLink to="/novedades" className="mt-8">
+            Ver lo nuevo
+          </ButtonLink>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container pt-10 md:pt-14">
-      <h1 className="text-[2.5rem] text-wine-700 md:text-5xl">Tu bolsa</h1>
+    <div className="container pt-3 md:pt-6">
+      <BackButton fallback="/" label="Seguir comprando" />
+      <h1 className="mt-3 text-[2.5rem] text-wine-700 md:mt-5 md:text-5xl">Tu bolsa</h1>
       <p className="mt-2 text-ink-500">{pluralize(count, "pieza")}</p>
 
       <div className="mt-8 grid gap-10 md:grid-cols-12">
@@ -136,6 +141,7 @@ export default function CartPage() {
             )}
             <ButtonLink
               to="/checkout"
+              state={{ fromCart: true }}
               size="lg"
               block
               className="mt-6"

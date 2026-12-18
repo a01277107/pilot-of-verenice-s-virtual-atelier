@@ -1,12 +1,12 @@
-import { ChevronLeft } from "lucide-react";
 import { useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { COLLECTIONS } from "@/config/navigation";
 import { buildWhatsAppUrl } from "@/config/site";
 import { jewelryVisitMessage, productQuestionMessage } from "@/features/checkout/whatsappMessage";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/format";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { BackButton } from "@/ui/BackButton";
 import { Button, ButtonAnchor, TextLink } from "@/ui/Button";
 import { Picture } from "@/ui/Picture";
 import type { ProductSummary, ProductWithVariants } from "../api";
@@ -113,11 +113,7 @@ export default function ProductPage() {
 
   return (
     <div className="container pt-4 md:pt-10">
-      {collection && (
-        <Link to={collection.path} className="mb-4 inline-flex items-center gap-1 text-sm text-ink-500 hover:text-wine-700">
-          <ChevronLeft className="size-4" /> {collection.title}
-        </Link>
-      )}
+      <BackButton fallback={collection?.path ?? "/novedades"} className="mb-2" />
 
       <div className="grid gap-8 md:grid-cols-12 md:gap-12">
         <div className="-mx-5 md:col-span-7 md:mx-0">

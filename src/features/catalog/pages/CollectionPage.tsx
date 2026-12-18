@@ -7,6 +7,7 @@ import { CATEGORY_LABELS, type ProductCategory } from "@/types/shop";
 import { CategoryTabs } from "../components/CategoryTabs";
 import { ProductGrid } from "../components/ProductGrid";
 import { useCatalog } from "../hooks";
+import { BackButton } from "@/ui/BackButton";
 
 export default function CollectionPage({ collection }: { collection: CollectionDef }) {
   const [params, setParams] = useSearchParams();
@@ -23,8 +24,9 @@ export default function CollectionPage({ collection }: { collection: CollectionD
     setParams(c ? { c } : {}, { replace: true, preventScrollReset: true });
 
   return (
-    <div className="container pt-10 md:pt-14">
-      <header className="mb-8 max-w-2xl md:mb-10">
+    <div className="container pt-3 md:pt-6">
+      <BackButton fallback="/" />
+      <header className="mt-3 mb-8 max-w-2xl md:mt-5 md:mb-10">
         <p className="kicker">Colección</p>
         <h1 className="mt-3 text-[2.5rem] text-wine-700 md:text-6xl">{collection.title}</h1>
         <p className="mt-3 text-lg text-ink-700">{collection.blurb}</p>

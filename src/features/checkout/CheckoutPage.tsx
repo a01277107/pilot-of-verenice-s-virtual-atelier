@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { buildWhatsAppUrl } from "@/config/site";
 import { useCartLines } from "@/features/cart/availability";
@@ -9,7 +9,10 @@ import { catalogKeys } from "@/features/catalog/api";
 import { formatPrice, pluralize } from "@/lib/format";
 import { db } from "@/lib/supabase/rest";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { PrivacyLink } from "@/features/legal/PrivacyNotice";
+import { BackButton } from "@/ui/BackButton";
 import { Button } from "@/ui/Button";
+import { ConfirmDialog } from "@/ui/ConfirmDialog";
 import { Field, Input, Textarea } from "@/ui/Field";
 import { LIMITS, validateCheckout, type CheckoutErrors, type CheckoutForm } from "./validation";
 import { buildOrderMessage, parseServerOrder } from "./whatsappMessage";
@@ -74,16 +77,29 @@ export default function CheckoutPage() {
   usePageMeta("Datos de entrega");
   const { items, dispatch } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const [form, setForm] = useState<CheckoutForm>({ name: "", phone: "", address: "", notes: "" });
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [sending, setSending] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   if (items.length === 0 && !sending) return <Navigate to="/carrito" replace />;
 
   const update = (key: keyof CheckoutForm) => (e: { target: { value: string } }) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
     if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
+  };
+
+  // Cancelar no borra la bolsa: descarta los datos escritos y regresa a ella.
+  // Si se llegó desde la bolsa, basta con regresar; si no, se reemplaza esta
+  // pantalla para que «atrás» no reabra el formulario.
+  const fromCart = (location.state as { fromCart?: boolean } | null)?.fromCart === true;
+  const leave = () => (fromCart ? navigate(-1) : navigate("/carrito", { replace: true }));
+  const cancel = () => {
+    const typed = Object.values(form).some((v) => v.trim() !== "");
+    if (typed) setConfirmCancel(true);
+    else leave();
   };
 
   const submit = async (e: FormEvent) => {
@@ -145,8 +161,9 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="container pt-10 md:pt-14">
-      <h1 className="text-[2.5rem] text-wine-700 md:text-5xl">Datos de entrega</h1>
+    <div className="container pt-3 md:pt-6">
+      <BackButton fallback="/carrito" label="Regresar a la bolsa" />
+      <h1 className="mt-3 text-[2.5rem] text-wine-700 md:mt-5 md:text-5xl">Datos de entrega</h1>
       <p className="mt-2 max-w-xl text-ink-500">
         Con estos datos Verenice prepara tu pedido. Al enviarlo se abre WhatsApp con el resumen listo.
       </p>
@@ -205,12 +222,29 @@ export default function CheckoutPage() {
             <Button type="submit" size="lg" block disabled={sending}>
               {sending ? "Enviando pedido…" : "Enviar pedido por WhatsApp"}
             </Button>
+            <Button variant="ghost" size="lg" block className="mt-2" onClick={cancel} disabled={sending}>
+              Cancelar pedido
+            </Button>
             <p className="mt-3 text-center text-sm text-ink-500">
               No se cobra nada aquí. El pago y el envío se acuerdan por WhatsApp.
+            </p>
+            <p className="mt-4 text-center text-xs leading-relaxed text-ink-500">
+              Tus datos se usan única y exclusivamente para preparar y entregar tu pedido. Al enviarlo aceptas el{" "}
+              <PrivacyLink className="text-wine-700">aviso de privacidad</PrivacyLink>.
             </p>
           </div>
         </form>
       </div>
+
+      <ConfirmDialog
+        open={confirmCancel}
+        title="¿Cancelar el pedido?"
+        description="No se enviará nada y se borrarán los datos que escribiste. Tus piezas se quedan en tu bolsa por si quieres terminar después."
+        confirmLabel="Sí, cancelar"
+        cancelLabel="Seguir con mi pedido"
+        onConfirm={leave}
+        onClose={() => setConfirmCancel(false)}
+      />
     </div>
   );
 }
