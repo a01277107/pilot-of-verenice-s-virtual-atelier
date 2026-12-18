@@ -14,6 +14,7 @@ const NAV = [
   { to: "/admin", label: "Productos", end: true },
   { to: "/admin/pedidos", label: "Pedidos" },
   { to: "/admin/reportes", label: "Reportes" },
+  { to: "/admin/inicio", label: "Inicio" },
 ];
 
 function ChristmasToggle() {

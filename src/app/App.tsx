@@ -22,6 +22,7 @@ const ProductsPage = lazy(() => import("@/features/admin/products/ProductsPage")
 const ProductFormPage = lazy(() => import("@/features/admin/products/ProductFormPage"));
 const OrdersPage = lazy(() => import("@/features/admin/orders/OrdersPage"));
 const ReportsPage = lazy(() => import("@/features/admin/reports/ReportsPage"));
+const HomeSettingsPage = lazy(() => import("@/features/admin/home/HomeSettingsPage"));
 const AdminArea = lazy(() => import("@/features/admin/AdminArea"));
 
 export default function App() {
@@ -64,6 +65,7 @@ export default function App() {
               <Route path="/admin/editar/:id" element={<ProductFormPage />} />
               <Route path="/admin/pedidos" element={<OrdersPage />} />
               <Route path="/admin/reportes" element={<ReportsPage />} />
+              <Route path="/admin/inicio" element={<HomeSettingsPage />} />
             </Route>
           </Routes>
         </BrowserRouter>
