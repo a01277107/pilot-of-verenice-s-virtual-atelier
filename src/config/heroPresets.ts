@@ -69,7 +69,7 @@ export const HERO_PRESETS: Record<HeroKey, HeroPreset> = {
     title: "Brilla estas fiestas",
     subtitle: xmas.blurb,
     cta: { label: "Ver Edición Navideña", to: xmas.path },
-    image: seasonImage(xmas, "Mujer con vestido de terciopelo vino junto a velas y árbol de Navidad"),
+    image: seasonImage(xmas, "Aparador navideño con árbol decorado en rojo y dorado y dos maniquíes con ropa de temporada"),
     row: { title: "Para estas fiestas", filter: xmas.filter, to: xmas.path },
     tone: "festive",
   },
