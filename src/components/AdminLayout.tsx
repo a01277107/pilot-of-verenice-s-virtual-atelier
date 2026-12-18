@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { useNavigate, Link, NavLink } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/Logo";
+import { Logo } from "@/layout/Logo";
 import { Switch } from "@/components/ui/switch";
 import { LogOut, Package, ShoppingCart, Plus, BarChart3, Sparkles } from "lucide-react";
 import { useSetChristmasEnabled, useSiteSettings } from "@/features/settings/useSiteSettings";
@@ -31,7 +31,7 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b border-border bg-card">
         <div className="container flex items-center justify-between py-3">
-          <Link to="/admin"><Logo size="sm" /></Link>
+          <Link to="/admin"><Logo /></Link>
           <nav className="hidden md:flex items-center gap-6">
             <NavLink to="/admin" end className={({ isActive }) =>
               `text-sm uppercase tracking-widest ${isActive ? "text-primary" : "text-muted-foreground"}`}>

@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+ * V' Boutique — sistema de diseño
+ * Boutique cercana / editorial de confianza.
+ *   Vino   → marca, títulos selectos, acciones principales
+ *   Hueso  → fondo y superficies
+ *   Dorado → detalles finos (líneas, numerales, separadores). Nunca de relleno.
+ * Fuentes self-hosted (public/fonts, licencia OFL): Newsreader para títulos,
+ * Instrument Sans para texto, precios y controles.
+ * ------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-v5.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader-italic-v5.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-v5.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Vino */
+  --color-wine-50: #f9f0f1;
+  --color-wine-100: #f0dde1;
+  --color-wine-200: #ddb6be;
+  --color-wine-500: #8e3446;
+  --color-wine-600: #7a2638;
+  --color-wine-700: #651d2d;
+  --color-wine-800: #521626;
+  --color-wine-900: #3c0f1b;
+
+  /* Hueso */
+  --color-bone-50: #fdfbf7;
+  --color-bone-100: #f6f1e9;
+  --color-bone-200: #eee6d9;
+  --color-bone-300: #e2d6c3;
+
+  /* Dorado (latón apagado). gold-700 es el único apto para texto sobre hueso. */
+  --color-gold-200: #e8dbc0;
+  --color-gold-300: #dcc69c;
+  --color-gold-400: #c7a970;
+  --color-gold-500: #b08d57;
+  --color-gold-700: #7a5d33;
+
+  /* Neutros cálidos */
+  --color-ink-900: #2a2421;
+  --color-ink-700: #4a413c;
+  --color-ink-500: #6b605a;
+  --color-ink-300: #a39890;
+  --color-line: #e3d8c8;
+
+  --color-danger: #a8321f;
+  --color-success: #3f6b4a;
+
+  /* Alias semánticos (usados por el panel admin) */
+  --color-background: var(--color-bone-100);
+  --color-foreground: var(--color-ink-900);
+  --color-primary: var(--color-wine-700);
+  --color-primary-foreground: var(--color-bone-50);
+  --color-muted: var(--color-bone-200);
+  --color-muted-foreground: var(--color-ink-500);
+  --color-card: var(--color-bone-50);
+  --color-border: var(--color-line);
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--color-bone-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  *, ::before, ::after { border-color: var(--color-line); }
+  :focus-visible {
+    outline: 2px solid var(--color-wine-600);
+    outline-offset: 2px;
+  }
+  ::selection { background: var(--color-wine-100); color: var(--color-wine-900); }
+  img { color: transparent; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Etiqueta pequeña sobre títulos: sans, versalitas suaves, dorado legible. */
+@utility kicker {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold-700);
+}
+
+/* Filete dorado fino usado como separador editorial. */
+@utility rule-gold {
+  display: block;
+  height: 1px;
+  width: 3rem;
+  background: var(--color-gold-500);
+}

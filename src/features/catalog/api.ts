@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase/client";
 import type { Product, ProductCategory, ProductVariant, Season } from "@/types/shop";
+import { compareSizes } from "./sizes";
 
 /** Columnas que necesita una tarjeta de producto (nada de descripciones largas). */
 const SUMMARY_COLUMNS =
@@ -81,7 +82,7 @@ export async function fetchProduct(id: string): Promise<ProductWithVariants | nu
     ...(product as Product),
     price: Number(product.price),
     variants: [...(product_variants ?? [])].sort(
-      (a, b) => a.size.localeCompare(b.size, "es", { numeric: true }) || a.color.localeCompare(b.color, "es"),
+      (a, b) => compareSizes(a.size, b.size) || a.color.localeCompare(b.color, "es"),
     ),
   };
 }
