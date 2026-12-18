@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { SITE, buildWhatsAppUrl } from "@/config/site";
 import { mainNav } from "@/config/navigation";
 import { useSiteSettings } from "@/features/settings/useSiteSettings";
+import { PrivacyLink } from "@/features/legal/PrivacyNotice";
 import { Logo } from "./Logo";
 
 export function SiteFooter() {
@@ -48,9 +49,12 @@ export function SiteFooter() {
       <div className="border-t border-bone-50/15">
         <div className="container flex flex-col gap-1 py-5 text-xs text-bone-200/80 sm:flex-row sm:justify-between">
           <span>© {new Date().getFullYear()} {SITE.name} {SITE.tagline}</span>
-          <Link to="/#como-comprar" className="hover:text-bone-50">
-            Cómo comprar
-          </Link>
+          <span className="flex gap-5">
+            <Link to="/#como-comprar" className="hover:text-bone-50">
+              Cómo comprar
+            </Link>
+            <PrivacyLink className="no-underline hover:text-bone-50 hover:underline" />
+          </span>
         </div>
       </div>
     </footer>
