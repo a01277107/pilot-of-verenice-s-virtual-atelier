@@ -4,7 +4,6 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { Toaster } from "sonner";
 import { COLLECTIONS, LATEST } from "@/config/navigation";
 import { CartProvider } from "@/features/cart/CartProvider";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { queryClient } from "@/lib/queryClient";
 import { PageFallback, SiteLayout } from "@/layout/SiteLayout";
 
@@ -18,11 +17,12 @@ const CheckoutPage = lazy(() => import("@/features/checkout/CheckoutPage"));
 const OrderSentPage = lazy(() => import("@/features/checkout/OrderSentPage"));
 const NotFoundPage = lazy(() => import("./NotFoundPage"));
 
-const AdminLogin = lazy(() => import("@/pages/admin/AdminLogin"));
-const AdminProducts = lazy(() => import("@/pages/admin/AdminProducts"));
-const AdminProductForm = lazy(() => import("@/pages/admin/AdminProductForm"));
-const AdminOrders = lazy(() => import("@/pages/admin/AdminOrders"));
-const AdminReports = lazy(() => import("@/pages/admin/AdminReports"));
+const LoginPage = lazy(() => import("@/features/admin/LoginPage"));
+const ProductsPage = lazy(() => import("@/features/admin/products/ProductsPage"));
+const ProductFormPage = lazy(() => import("@/features/admin/products/ProductFormPage"));
+const OrdersPage = lazy(() => import("@/features/admin/orders/OrdersPage"));
+const ReportsPage = lazy(() => import("@/features/admin/reports/ReportsPage"));
+const AdminArea = lazy(() => import("@/features/admin/AdminArea"));
 
 export default function App() {
   return (
@@ -48,22 +48,22 @@ export default function App() {
               path="/admin/login"
               element={
                 <Suspense fallback={<PageFallback />}>
-                  <AdminLogin />
+                  <LoginPage />
                 </Suspense>
               }
             />
             <Route
               element={
                 <Suspense fallback={<PageFallback />}>
-                  <ProtectedRoute />
+                  <AdminArea />
                 </Suspense>
               }
             >
-              <Route path="/admin" element={<AdminProducts />} />
-              <Route path="/admin/nuevo" element={<AdminProductForm />} />
-              <Route path="/admin/editar/:id" element={<AdminProductForm />} />
-              <Route path="/admin/pedidos" element={<AdminOrders />} />
-              <Route path="/admin/reportes" element={<AdminReports />} />
+              <Route path="/admin" element={<ProductsPage />} />
+              <Route path="/admin/nuevo" element={<ProductFormPage />} />
+              <Route path="/admin/editar/:id" element={<ProductFormPage key="edit" />} />
+              <Route path="/admin/pedidos" element={<OrdersPage />} />
+              <Route path="/admin/reportes" element={<ReportsPage />} />
             </Route>
           </Routes>
         </BrowserRouter>
