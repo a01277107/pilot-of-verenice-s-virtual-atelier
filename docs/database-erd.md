@@ -108,3 +108,23 @@ erDiagram
 3. Calcula total en backend.
 4. Inserta order y order_items.
 5. Descuenta stock en product_variants.
+6. Responde `{ order_id, total, items }` con los precios del servidor; con eso se arma el mensaje de WhatsApp.
+
+## Reglas añadidas en la reestructuración (2026-12)
+
+Migración `20261217120000_harden_orders.sql`:
+
+- `create_order_with_items` valida nombre (2–120), teléfono (7–15 dígitos), dirección (5–500) y notas (≤ 1000).
+- Máximo 30 líneas por pedido y 20 piezas por variante; agrupa variantes repetidas y las bloquea en orden (`FOR UPDATE`) para evitar sobreventa y deadlocks.
+- Rechaza productos ocultos y joyería.
+- Máximo 3 pedidos pendientes por teléfono en 24 h (compara los últimos 10 dígitos).
+- `orders.status` ∈ `pending | confirmed | cancelled`. Ya no se actualiza directo: solo con `set_order_status(order_id, status)` (admin). Cancelar devuelve el stock una vez y es definitivo.
+
+Migración `20261217130000_catalog_performance.sql`:
+
+- Índices para el catálogo (`is_active` + colección, joyería, `created_at`), pedidos pendientes y llaves foráneas de `order_items`.
+- Políticas RLS reescritas con `(select auth.uid())` para que se evalúen una vez por consulta.
+- Variantes visibles para anónimos solo si su producto está activo.
+- Bucket `products`: máximo 1 MB por archivo, solo `image/webp` e `image/jpeg`.
+
+Todo esto está cubierto por `supabase/tests/database.test.ts` (PGlite, sin red).
