@@ -139,3 +139,56 @@ describe("limpieza de pruebas de carga", () => {
     expect(rows.map((r) => r.status)).toEqual(["cancelled"]);
   });
 });
+
+describe("sobrecarga heredada de create_order_with_items", () => {
+  const DROP_MIGRATION = "20261219120000_drop_legacy_order_overload.sql";
+  // Misma firma que existía en producción fuera de las migraciones (creada por Lovable).
+  const LEGACY_OVERLOAD = `
+    CREATE FUNCTION public.create_order_with_items(
+      _customer_name TEXT, _customer_phone TEXT, _items JSONB, _notes TEXT, _shipping_address TEXT
+    ) RETURNS UUID LANGUAGE sql AS $$ SELECT gen_random_uuid() $$;
+    GRANT EXECUTE ON FUNCTION public.create_order_with_items(TEXT, TEXT, JSONB, TEXT, TEXT) TO anon, authenticated;`;
+  // Así llama PostgREST cuando el front usa db.rpc(...): solo argumentos nombrados.
+  const namedCall = (items: unknown[]) => `
+    SELECT public.create_order_with_items(
+      _customer_name => 'Ana', _customer_phone => '772 111 0558', _items => '${JSON.stringify(items)}'::jsonb,
+      _notes => NULL, _shipping_address => 'Calle 1, Centro') AS r`;
+
+  let legacy: Db;
+  let ambiguousError: unknown;
+
+  beforeAll(async () => {
+    legacy = await createTestDatabase({
+      beforeMigration: async (file, db) => {
+        if (file !== DROP_MIGRATION) return;
+        await db.exec(LEGACY_OVERLOAD);
+        // Reproduce el error de producción antes de aplicar la migración.
+        ambiguousError = await db.query(namedCall([])).then(() => null, (e: unknown) => e);
+      },
+    });
+  }, 60_000);
+
+  it("con las dos versiones la llamada con nombres es ambigua", () => {
+    expect(String(ambiguousError)).toMatch(/is not unique|best candidate/);
+  });
+
+  it("después de las migraciones solo queda la versión que regresa JSONB", async () => {
+    const { rows } = await legacy.db.query<{ args: string; ret: string }>(`
+      SELECT pg_get_function_identity_arguments(p.oid) AS args, pg_get_function_result(p.oid) AS ret
+        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'public' AND p.proname = 'create_order_with_items'`);
+    expect(rows).toEqual([
+      {
+        args: "_customer_name text, _customer_phone text, _shipping_address text, _notes text, _items jsonb",
+        ret: "jsonb",
+      },
+    ]);
+  });
+
+  it("un pedido con argumentos nombrados funciona como anon", async () => {
+    const { rows } = await legacy.as<OrderResult>("anon", null, namedCall([{ variant_id: VARIANT.active, quantity: 1 }]));
+    expect(Number(rows[0].r.total)).toBe(100);
+    expect(rows[0].r.items).toHaveLength(1);
+    expect(await legacy.stockOf(VARIANT.active)).toBe(4);
+  });
+});

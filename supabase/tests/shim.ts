@@ -42,11 +42,17 @@ export const VARIANT = {
   jewelry: "20000000-0000-0000-0000-000000000003",
 };
 
-export async function createTestDatabase() {
+export interface TestDatabaseOptions {
+  /** Corre justo antes de cada migración, para simular estado heredado de producción. */
+  beforeMigration?: (file: string, db: PGlite) => Promise<void>;
+}
+
+export async function createTestDatabase({ beforeMigration }: TestDatabaseOptions = {}) {
   const db = new PGlite();
   await db.exec(SUPABASE_SHIM);
   const files = fs.readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith(".sql")).sort();
   for (const file of files) {
+    await beforeMigration?.(file, db);
     await db.exec(fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"));
   }
   await db.exec(`
