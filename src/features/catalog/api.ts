@@ -42,7 +42,8 @@ export async function fetchCatalogPage(
 
   switch (filter.kind) {
     case "season":
-      query = query.eq("season", filter.season).eq("is_christmas", false).eq("is_jewelry", false);
+      // Una pieza navideña también pertenece a su temporada.
+      query = query.eq("season", filter.season).eq("is_jewelry", false);
       break;
     case "christmas":
       query = query.eq("is_christmas", true).eq("is_jewelry", false);
