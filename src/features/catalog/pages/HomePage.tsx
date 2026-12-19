@@ -237,7 +237,7 @@ function JewelryBand() {
 const STEPS = [
   { icon: ShoppingBag, title: "Elige tus piezas", text: "Talla y color; tu bolsa se guarda en este celular." },
   { icon: Send, title: "Envía tu pedido", text: "Solo nombre y dirección. Sin registro ni pagos en línea." },
-  { icon: MessageCircle, title: "Confirma por WhatsApp", text: `${SITE.owner} te escribe para el pago y la entrega.` },
+  { icon: MessageCircle, title: "Confirma por WhatsApp", text: `${SITE.owner} acuerda contigo el pago y la entrega.` },
 ];
 
 function HowToBuy() {

@@ -36,8 +36,9 @@ export function PrivacyNoticeText() {
       <Section title="2. Datos personales que se recaban">
         <p>
           Para atender su pedido se recaban únicamente los siguientes datos de identificación y contacto: nombre
-          completo, número telefónico de WhatsApp, dirección de entrega y, en su caso, las indicaciones que usted agregue
-          de manera voluntaria en el campo de notas.
+          completo, dirección de entrega y, en su caso, las indicaciones que usted agregue de manera voluntaria en el
+          campo de notas. El formulario no solicita su número telefónico; el Responsable lo conocerá cuando usted envíe
+          el mensaje de su pedido desde su propia cuenta de WhatsApp.
         </p>
         <p>
           No se recaban datos personales sensibles, ni datos financieros o patrimoniales: en este sitio no se realizan

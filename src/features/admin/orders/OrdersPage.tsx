@@ -33,7 +33,7 @@ function OrderCard({ order, onConfirm, onCancel, busy }: {
   busy: boolean;
 }) {
   const status = STATUS_STYLE[order.status];
-  const chat = customerWhatsAppUrl(order.customer_phone, order.customer_name, order.id);
+  const chat = order.customer_phone ? customerWhatsAppUrl(order.customer_phone, order.customer_name, order.id) : null;
   const pieces = order.items.reduce((s, i) => s + i.quantity, 0);
 
   return (
@@ -55,10 +55,12 @@ function OrderCard({ order, onConfirm, onCancel, busy }: {
 
       <div className="grid gap-5 p-4 md:grid-cols-[1fr_1.2fr] md:p-5">
         <dl className="space-y-2 text-sm">
-          <div>
-            <dt className="text-ink-500">WhatsApp</dt>
-            <dd className="tabular text-ink-900">{order.customer_phone}</dd>
-          </div>
+          {order.customer_phone && (
+            <div>
+              <dt className="text-ink-500">WhatsApp</dt>
+              <dd className="tabular text-ink-900">{order.customer_phone}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-ink-500">Entrega</dt>
             <dd className="whitespace-pre-line text-ink-900">{order.shipping_address}</dd>
@@ -91,7 +93,9 @@ function OrderCard({ order, onConfirm, onCancel, busy }: {
             <MessageCircle className="size-4" /> Escribirle por WhatsApp
           </a>
         ) : (
-          <span className="text-sm text-ink-500">Teléfono no válido para WhatsApp</span>
+          <span className="text-sm text-ink-500">
+            {order.customer_phone ? "Teléfono no válido para WhatsApp" : `Busca el folio ${shortOrderId(order.id)} en tu WhatsApp`}
+          </span>
         )}
         {order.status !== "cancelled" && (
           <div className="flex gap-2">

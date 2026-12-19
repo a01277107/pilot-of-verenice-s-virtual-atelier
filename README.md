@@ -79,7 +79,7 @@ Acceso solo para usuarios con rol `admin` en `user_roles`. La seguridad real est
 
 ## Seguridad
 
-- Pedidos solo por RPC (`SECURITY DEFINER`) con validaciones, límites por teléfono y bloqueo de stock.
+- Pedidos solo por RPC (`SECURITY DEFINER`) con validaciones, límites de pedidos pendientes y bloqueo de stock.
 - Cambios de estado solo con `set_order_status` (admin).
 - RLS en todas las tablas; bucket de imágenes limitado a WebP/JPEG ≤ 1 MB.
 - CSP, HSTS y demás cabeceras en `vercel.json`.

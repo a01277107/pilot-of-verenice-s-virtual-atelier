@@ -66,7 +66,7 @@ export type Database = {
         Row: {
           created_at: string
           customer_name: string
-          customer_phone: string
+          customer_phone: string | null
           id: string
           notes: string | null
           shipping_address: string
@@ -76,7 +76,7 @@ export type Database = {
         Insert: {
           created_at?: string
           customer_name: string
-          customer_phone: string
+          customer_phone?: string | null
           id?: string
           notes?: string | null
           shipping_address: string
@@ -86,7 +86,7 @@ export type Database = {
         Update: {
           created_at?: string
           customer_name?: string
-          customer_phone?: string
+          customer_phone?: string | null
           id?: string
           notes?: string | null
           shipping_address?: string
@@ -225,7 +225,7 @@ export type Database = {
       create_order_with_items: {
         Args: {
           _customer_name: string
-          _customer_phone: string
+          _customer_phone: string | null
           _items: Json
           _notes: string | null
           _shipping_address: string

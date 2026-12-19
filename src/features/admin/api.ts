@@ -136,7 +136,8 @@ export type OrderStatus = "pending" | "confirmed" | "cancelled";
 export interface AdminOrder {
   id: string;
   customer_name: string;
-  customer_phone: string;
+  /** Solo pedidos anteriores: la tienda ya no pide teléfono. */
+  customer_phone: string | null;
   shipping_address: string;
   notes: string | null;
   total: number;

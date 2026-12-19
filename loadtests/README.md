@@ -52,7 +52,7 @@ Resultados esperados:
 
 - `orders_placed` > 0 y `order_rpc_ms` p95 < 1.5 s.
 - `orders_rejected_stock` sube cuando se acaba el stock: es **correcto** (no se sobrevende).
-- `orders_rejected_rate_limit` > 0: el 10 % de iteraciones reusa un teléfono y el límite de 3 pedidos pendientes lo frena.
+- `orders_rejected_rate_limit` > 0: el 10 % de iteraciones reusa la misma dirección y el límite de 3 pedidos pendientes lo frena.
 - `orders_unexpected_error` = 0.
 
 Limpieza en staging (SQL Editor). Devuelve el stock y marca los pedidos como cancelados:

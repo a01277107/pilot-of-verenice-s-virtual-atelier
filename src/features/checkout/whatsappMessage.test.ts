@@ -11,7 +11,7 @@ const order = parseServerOrder({
 });
 
 describe("buildOrderMessage", () => {
-  const msg = buildOrderMessage(order, { name: "Ana López", phone: "772 000 0000", address: "Calle 1, Centro", notes: "" });
+  const msg = buildOrderMessage(order, { name: "Ana López", address: "Calle 1, Centro", notes: "" });
 
   it("usa precios y total del servidor", () => {
     expect(msg).toContain("Blusa lino — talla M, Hueso ×2: $900");
@@ -22,6 +22,11 @@ describe("buildOrderMessage", () => {
     expect(msg).toContain("folio AC851308");
     expect(msg).toContain("Entrega: Calle 1, Centro");
     expect(msg).not.toContain("Notas:");
+  });
+
+  it("pregunta solo por pago y envío, sin teléfono ni disponibilidad", () => {
+    expect(msg).toContain("¿Me confirmas pago y envío?");
+    expect(msg).not.toMatch(/disponibilidad|teléfono/i);
   });
 });
 

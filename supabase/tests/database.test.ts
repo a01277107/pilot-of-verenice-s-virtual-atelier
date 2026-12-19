@@ -140,6 +140,31 @@ describe("limpieza de pruebas de carga", () => {
   });
 });
 
+describe("pedidos sin teléfono", () => {
+  const items = [{ variant_id: VARIANT.active, quantity: 1 }];
+  const order = (name: string, address: string, phone = "NULL") =>
+    `SELECT public.create_order_with_items('${name}', ${phone}, '${address}', NULL, '${JSON.stringify(items)}'::jsonb) AS r`;
+  let fresh: Db;
+
+  beforeAll(async () => {
+    fresh = await createTestDatabase();
+  }, 60_000);
+
+  it("acepta teléfono nulo o vacío y lo guarda como NULL", async () => {
+    await fresh.as("anon", null, order("Ana López", "Calle 1, Centro"));
+    await fresh.as("anon", null, order("Ana López", "Calle 1, Centro", "'  '"));
+    const { rows } = await fresh.db.query("SELECT customer_phone FROM public.orders");
+    expect(rows).toEqual([{ customer_phone: null }, { customer_phone: null }]);
+  });
+
+  it("limita a 3 pendientes por nombre y dirección, sin afectar a otras personas", async () => {
+    await fresh.as("anon", null, order("ana  lópez", "CALLE 1,  Centro"));
+    await expect(fresh.as("anon", null, order("Ana López", "Calle 1, Centro"))).rejects.toThrow(/pendientes/);
+    await fresh.as("anon", null, order("Ana López", "Calle 2, Centro"));
+    expect(await fresh.stockOf(VARIANT.active)).toBe(1);
+  });
+});
+
 describe("sobrecarga heredada de create_order_with_items", () => {
   const DROP_MIGRATION = "20261219120000_drop_legacy_order_overload.sql";
   // Misma firma que existía en producción fuera de las migraciones (creada por Lovable).

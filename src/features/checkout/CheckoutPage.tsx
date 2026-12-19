@@ -79,7 +79,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<CheckoutForm>({ name: "", phone: "", address: "", notes: "" });
+  const [form, setForm] = useState<CheckoutForm>({ name: "", address: "", notes: "" });
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [sending, setSending] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -119,13 +119,12 @@ export default function CheckoutPage() {
 
     const customer = {
       name: form.name.trim(),
-      phone: form.phone.trim(),
       address: form.address.trim(),
       notes: form.notes.trim(),
     };
     const { data, error } = await db.rpc("create_order_with_items", {
       _customer_name: customer.name,
-      _customer_phone: customer.phone,
+      _customer_phone: null, // El pedido llega desde su propio WhatsApp.
       _shipping_address: customer.address,
       _notes: customer.notes || null,
       _items: items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })),
@@ -177,20 +176,6 @@ export default function CheckoutPage() {
           <Field label="Nombre completo" error={errors.name}>
             {(a) => (
               <Input {...a} autoComplete="name" maxLength={LIMITS.name} value={form.name} onChange={update("name")} />
-            )}
-          </Field>
-          <Field label="WhatsApp" hint="Te escribiremos a este número para confirmar." error={errors.phone}>
-            {(a) => (
-              <Input
-                {...a}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="772 111 0558"
-                maxLength={LIMITS.phone}
-                value={form.phone}
-                onChange={update("phone")}
-              />
             )}
           </Field>
           <Field label="Dirección de entrega" hint="Calle, número, colonia, ciudad y alguna referencia." error={errors.address}>

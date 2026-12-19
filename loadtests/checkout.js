@@ -9,7 +9,7 @@
 //  - create_order_with_items responde rápido con 20 pedidos concurrentes,
 //  - nunca se vende más stock del que hay (las respuestas "sin stock" son
 //    correctas, no errores),
-//  - el límite de 3 pedidos pendientes por teléfono se respeta.
+//  - el límite de 3 pedidos pendientes por nombre y dirección se respeta.
 // Al terminar, cancela los pedidos desde el panel o con el SQL del README.
 
 import { check } from "k6";
@@ -55,18 +55,18 @@ export function setup() {
 }
 
 export default function ({ variants }) {
-  // Teléfono distinto por iteración para no topar el límite; 1 de cada 10 reutiliza uno fijo
+  // Dirección distinta por iteración para no topar el límite; 1 de cada 10 reutiliza una fija
   // para comprobar que el límite sí funciona.
   const reuse = Math.random() < 0.1;
-  const phone = reuse ? "7710000001" : `77${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+  const address = `Dirección de prueba ${reuse ? "fija" : Math.floor(Math.random() * 1e8)}, no enviar`;
   const variant = variants[Math.floor(Math.random() * variants.length)];
 
   const res = http.post(
     `${REST}/rpc/create_order_with_items`,
     JSON.stringify({
       _customer_name: "Prueba de carga",
-      _customer_phone: phone,
-      _shipping_address: "Dirección de prueba, no enviar",
+      _customer_phone: null,
+      _shipping_address: address,
       _notes: "k6 load test",
       _items: [{ variant_id: variant, quantity: 1 }],
     }),

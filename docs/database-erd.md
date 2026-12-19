@@ -41,7 +41,7 @@ erDiagram
     ORDERS {
         uuid id PK
         text customer_name
-        text customer_phone
+        text customer_phone "opcional"
         text shipping_address
         text notes
         numeric total
@@ -119,6 +119,11 @@ Migración `20261217120000_harden_orders.sql`:
 - Rechaza productos ocultos y joyería.
 - Máximo 3 pedidos pendientes por teléfono en 24 h (compara los últimos 10 dígitos).
 - `orders.status` ∈ `pending | confirmed | cancelled`. Ya no se actualiza directo: solo con `set_order_status(order_id, status)` (admin). Cancelar devuelve el stock una vez y es definitivo.
+
+Migración `20261219130000_optional_customer_phone.sql`:
+
+- El teléfono es opcional: la tienda ya no lo pide porque el pedido llega desde el WhatsApp del cliente.
+- Sin teléfono, el máximo de 3 pedidos pendientes en 24 h se cuenta por nombre y dirección.
 
 Migración `20261217130000_catalog_performance.sql`:
 

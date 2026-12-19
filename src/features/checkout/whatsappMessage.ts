@@ -17,7 +17,6 @@ export interface ServerOrder {
 
 export interface CustomerInfo {
   name: string;
-  phone: string;
   address: string;
   notes: string;
 }
@@ -46,11 +45,10 @@ export function buildOrderMessage(order: ServerOrder, customer: CustomerInfo): s
     `*Total: ${formatPrice(order.total)} MXN*`,
     "",
     `Nombre: ${customer.name}`,
-    `Teléfono: ${customer.phone}`,
     `Entrega: ${customer.address}`,
     ...(customer.notes ? [`Notas: ${customer.notes}`] : []),
     "",
-    "¿Me confirmas disponibilidad, pago y envío? Gracias.",
+    "¿Me confirmas pago y envío? Gracias.",
   ].join("\n");
 }
 
