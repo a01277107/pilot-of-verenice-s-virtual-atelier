@@ -136,7 +136,7 @@ const r2Store: ImageStore = {
 export const imageStore: ImageStore = r2Store;
 ```
 
-Y en `vercel.json`, agrega a la CSP:
+Y en `vercel.json` (de ahí se genera también la CSP de Cloudflare), agrega:
 
 - `img-src … https://img.tudominio.com`
 - `connect-src … https://*.r2.cloudflarestorage.com`

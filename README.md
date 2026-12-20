@@ -11,7 +11,7 @@ Tienda en línea de moda femenina y joyería. Las clientas eligen piezas, envía
 | Datos | Supabase (Postgres + RLS, Auth, Storage). La tienda usa solo `postgrest-js`; el cliente completo se carga en `/admin` |
 | Caché | TanStack Query (2 min compartidos entre páginas, precarga al tocar productos) |
 | Pruebas | Vitest (lógica pura + base de datos real en PGlite), k6 (carga) |
-| Hosting | Vercel (CDN, cabeceras de caché y seguridad en `vercel.json`) |
+| Hosting | Cloudflare Workers, solo archivos estáticos (`wrangler.jsonc`) |
 
 Dependencias de ejecución: 10. Sin librerías de componentes; los controles son elementos nativos accesibles (`src/ui`).
 
@@ -82,11 +82,15 @@ Acceso solo para usuarios con rol `admin` en `user_roles`. La seguridad real est
 - Pedidos solo por RPC (`SECURITY DEFINER`) con validaciones, límites de pedidos pendientes y bloqueo de stock.
 - Cambios de estado solo con `set_order_status` (admin).
 - RLS en todas las tablas; bucket de imágenes limitado a WebP/JPEG ≤ 1 MB.
-- CSP, HSTS y demás cabeceras en `vercel.json`.
+- CSP, HSTS y demás cabeceras en `vercel.json`; `npm run build` las copia a `dist/_headers` para Cloudflare.
 - La clave de Supabase en el front es la **publicable**; nunca uses la `service_role` en este repo.
 
 ## Despliegue
 
-Las migraciones nuevas deben aplicarse en Supabase **antes** de desplegar el front. La lista de pasos manuales está en el documento de pendientes que acompaña la reestructuración.
+Las migraciones nuevas deben aplicarse en Supabase **antes** de desplegar el front.
+
+Cada push a `main` se publica en Cloudflare (Workers Builds): compila con `npm run build` y publica con `npx wrangler deploy`. Las variables `VITE_*` van en *Settings → Build → Build variables* y se incrustan al compilar, así que un cambio requiere volver a desplegar. `npm run deploy:check` revisa la configuración sin publicar.
+
+La lista de pasos manuales está en el documento de pendientes que acompaña la reestructuración.
 
 Más documentación: [modelo de datos](docs/database-erd.md) · [imágenes y Cloudflare R2](docs/imagenes.md) · [pruebas de carga](loadtests/README.md).
