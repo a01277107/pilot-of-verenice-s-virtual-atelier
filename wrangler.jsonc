@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Debe coincidir con el nombre del Worker en el panel de Cloudflare.
+  "name": "v-boutique",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /carrito, /producto/:id, /admin… abren index.html y los resuelve React Router.
+    "not_found_handling": "single-page-application"
+  }
+}

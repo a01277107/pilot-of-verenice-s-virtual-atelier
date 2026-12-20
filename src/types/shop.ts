@@ -59,10 +59,3 @@ export const SEASON_LABELS: Record<Season, string> = {
   navidad: "Colección Navideña",
 };
 
-export const SPRING_SUMMER_CATS: ProductCategory[] = [
-  "blusas", "pantalones", "shorts", "sets", "vestidos",
-];
-export const FALL_WINTER_CATS: ProductCategory[] = [
-  "blusas", "pantalones", "sueter", "sets", "vestidos",
-  "pants", "chamarras",
-];
