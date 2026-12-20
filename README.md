@@ -31,6 +31,7 @@ npm run dev             # http://localhost:8080
 | `npm test` | Pruebas unitarias y de base de datos (no necesitan red) |
 | `npm run typecheck` / `npm run lint` | Tipos y ESLint |
 | `npm run load:browse` | Prueba de carga de navegación (ver `loadtests/README.md`) |
+| `npm run deploy:check` | Compila y revisa la configuración de Cloudflare sin publicar |
 
 ## Estructura
 
@@ -45,41 +46,49 @@ src/
     catalog/        inicio, colecciones, joyería, ficha de producto
     cart/           bolsa (localStorage, sincroniza pestañas, valida stock y precio)
     checkout/       datos de entrega, validación y mensaje de WhatsApp
-    settings/       ajustes globales (sección Navidad)
-    admin/          login, productos, pedidos, reportes
+    legal/          aviso de privacidad
+    settings/       ajustes globales (Navidad, temporada principal y portada)
+    admin/          login, inicio, productos, pedidos, reportes
 supabase/
   migrations/       esquema, RLS, RPC
   tests/            pruebas de la base con PGlite
+cloudflare/         Worker mínimo: 404 para archivos de versiones anteriores
 loadtests/          k6: navegación (50 usuarias) y pedidos simultáneos
 docs/               modelo de datos, imágenes y migración a Cloudflare R2
 ```
 
 ## Cómo se compra
 
-1. La clienta agrega piezas (talla y color) a su bolsa; se guarda en su celular.
+1. La clienta agrega piezas (talla y color) a su bolsa, desde la ficha o con el botón «+» del listado; se guarda en su celular.
 2. En la bolsa se revisan stock y precio vigentes.
-3. Al enviar el pedido, la función `create_order_with_items` valida todo **en el servidor**, aparta el stock y devuelve el total real.
-4. Se abre WhatsApp con el resumen y el folio. Verenice confirma o cancela desde el panel (cancelar devuelve el stock).
+3. Escribe nombre, dirección y notas opcionales. No se pide teléfono: el pedido llega desde su propio WhatsApp.
+4. Al enviar el pedido, la función `create_order_with_items` valida todo **en el servidor**, aparta el stock y devuelve el total real.
+5. Se abre WhatsApp con el resumen y el folio. Verenice confirma o cancela desde el panel (cancelar devuelve el stock).
+
+> El stock se aparta en el paso 4, antes de que la clienta mande el mensaje. Si nunca llega, hay que cancelar el pedido en el panel para liberar las piezas.
 
 ## Panel (`/admin`)
 
+- **Inicio:** temporada principal y portada de cada una (título, texto y foto), con vista previa de celular.
 - **Productos:** filtros, búsqueda, ocultar/mostrar, fotos con compresión automática, tallas/colores/stock.
-- **Pedidos:** por estado, confirmar, cancelar con devolución de stock, escribir a la clienta por WhatsApp.
+- **Pedidos:** por estado, confirmar, cancelar con devolución de stock. La conversación se encuentra en WhatsApp por el folio.
 - **Reportes:** ventas del mes por producto, categoría y temporada; exportar PDF.
-- **Sección Navidad:** interruptor en la barra superior.
+- **Sección Navidad:** interruptor en la barra superior. Muestra la colección y, con la temporada en «Automática», viste la tienda de Navidad. **Viene activada en la base inicial.**
+
+Una pieza marcada como navideña aparece en Navidad y también en su temporada y tipo.
 
 Acceso solo para usuarios con rol `admin` en `user_roles`. La seguridad real está en las políticas RLS y en las funciones del servidor; el front solo oculta lo que no corresponde.
 
 ## Rendimiento
 
-- Bundle inicial de la tienda: ~113 KB gzip. Admin, jsPDF y el cliente de auth se descargan aparte.
+- Bundle inicial de la tienda: ~117 KB gzip de JavaScript. Admin, jsPDF y el cliente de auth se descargan aparte.
 - Catálogo paginado (24), solo columnas de tarjeta, índices parciales.
 - Fotos comprimidas en el navegador (~180 KB + miniatura ~45 KB) y cacheadas un año. Ver `docs/imagenes.md`.
 - Pensado para **50 usuarias simultáneas** con margen amplio; ver `loadtests/README.md`.
 
 ## Seguridad
 
-- Pedidos solo por RPC (`SECURITY DEFINER`) con validaciones, límites de pedidos pendientes y bloqueo de stock.
+- Pedidos solo por RPC (`SECURITY DEFINER`) con validaciones, máximo 3 pedidos pendientes en 24 h por nombre y dirección, y bloqueo de stock.
 - Cambios de estado solo con `set_order_status` (admin).
 - RLS en todas las tablas; bucket de imágenes limitado a WebP/JPEG ≤ 1 MB.
 - CSP, HSTS y demás cabeceras en `vercel.json`; `npm run build` las copia a `dist/_headers` para Cloudflare.
@@ -87,10 +96,41 @@ Acceso solo para usuarios con rol `admin` en `user_roles`. La seguridad real est
 
 ## Despliegue
 
-Las migraciones nuevas deben aplicarse en Supabase **antes** de desplegar el front.
+Cada push a `main` se publica en Cloudflare una vez conectado el repositorio (Workers Builds).
 
-Cada push a `main` se publica en Cloudflare (Workers Builds): compila con `npm run build` y publica con `npx wrangler deploy`. Las variables `VITE_*` van en *Settings → Build → Build variables* y se incrustan al compilar, así que un cambio requiere volver a desplegar. `npm run deploy:check` revisa la configuración sin publicar.
+**1. Migraciones, siempre antes que el front.** Revisa que `Target` sea el proyecto correcto:
 
-La lista de pasos manuales está en el documento de pendientes que acompaña la reestructuración.
+```bash
+npx supabase migration list --remote        # qué falta aplicar
+npx supabase db push --remote --dry-run     # simula
+npx supabase db push --remote               # aplica
+```
+
+No edites una migración ya aplicada: crea una nueva.
+
+**2. Configuración en Cloudflare** (*Workers & Pages → Create application → GitHub*):
+
+| Campo | Valor |
+| --- | --- |
+| Nombre | `v-boutique` (igual que en `wrangler.jsonc`) |
+| Rama | `main` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+**3. Variables de build** (*Settings → Build → Build variables and secrets*):
+
+| Variable | Valor |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL del proyecto de Supabase |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave publicable, nunca la `service_role` |
+| `VITE_SITE_URL` | Dirección pública sin `/` final; se usa en la vista previa de WhatsApp |
+
+Se incrustan al compilar: si cambias una, vuelve a desplegar.
+
+**4. Dominio propio:** agrégalo en *Settings → Domains & Routes* del Worker y actualiza `VITE_SITE_URL`.
+
+### Plan gratuito de Supabase
+
+Las fotos de productos consumen la transferencia mensual del plan. Revisa *Usage* durante las campañas; cuando se acerque al límite, sigue la mudanza a R2 en `docs/imagenes.md`.
 
 Más documentación: [modelo de datos](docs/database-erd.md) · [imágenes y Cloudflare R2](docs/imagenes.md) · [pruebas de carga](loadtests/README.md).
