@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { CATEGORIES, SEASONS } from "../../src/features/admin/products/import/importSheet";
 import { ADMIN_ID, PRODUCT, USER_ID, VARIANT, createTestDatabase, orderSql } from "./shim";
 
 type Db = Awaited<ReturnType<typeof createTestDatabase>>;
@@ -215,5 +216,133 @@ describe("sobrecarga heredada de create_order_with_items", () => {
     expect(Number(rows[0].r.total)).toBe(100);
     expect(rows[0].r.items).toHaveLength(1);
     expect(await legacy.stockOf(VARIANT.active)).toBe(4);
+  });
+});
+
+describe("import_products", () => {
+  type ImportResult = { r: { products: number; variants: number; skipped: string[] } };
+  const row = (sku: string, size: string, color: string, extra: Record<string, unknown> = {}) => ({
+    sku, title: `Blusa ${sku}`, description: null, price: 450, category: "blusas", season: "primavera_verano",
+    is_jewelry: false, is_christmas: false, size, color, stock: 3, ...extra,
+  });
+  // Los datos van como literal JSON; las comillas simples se escapan para SQL.
+  const importSql = (rows: unknown[]) =>
+    `SELECT public.import_products('${JSON.stringify(rows).replaceAll("'", "''")}'::jsonb) AS r`;
+  const products = async (where = "sku IS NOT NULL") =>
+    (await imp.db.query<{ sku: string; is_active: boolean; variants: number }>(
+      `SELECT sku, is_active, (SELECT count(*)::int FROM product_variants v WHERE v.product_id = p.id) AS variants
+         FROM products p WHERE ${where} ORDER BY sku`,
+    )).rows;
+  let imp: Db;
+
+  beforeAll(async () => {
+    imp = await createTestDatabase();
+  }, 60_000);
+
+  it("la plantilla usa los mismos valores que los enums de la base", async () => {
+    const { rows } = await imp.db.query<{ c: string[]; s: string[] }>(
+      "SELECT enum_range(NULL::product_category)::text[] AS c, enum_range(NULL::season)::text[] AS s",
+    );
+    expect(rows[0].c).toEqual(CATEGORIES);
+    expect(rows[0].s).toEqual(SEASONS);
+  });
+
+  it("crea productos inactivos con sus variantes y normaliza el código", async () => {
+    const { rows } = await imp.as<ImportResult>("authenticated", ADMIN_ID, importSql([
+      row("vb-001", "CH", "Hueso", { title: "Blusa VB-001" }),
+      row("VB-001", "M", "Hueso"),
+      row("VB-002", "Única", "Oro", { title: "Anillo O'Hara", category: "joyeria_oro", season: null, is_jewelry: true, price: 0 }),
+    ]));
+    expect(rows[0].r).toEqual({ products: 2, variants: 3, skipped: [] });
+    expect(await products()).toEqual([
+      { sku: "VB-001", is_active: false, variants: 2 },
+      { sku: "VB-002", is_active: false, variants: 1 },
+    ]);
+  });
+
+  it("salta los códigos que ya existen sin tocarlos", async () => {
+    const { rows } = await imp.as<ImportResult>("authenticated", ADMIN_ID, importSql([
+      row("VB-001", "G", "Vino", { title: "Otro nombre" }),
+      row("VB-003", "M", "Negro"),
+    ]));
+    expect(rows[0].r).toEqual({ products: 1, variants: 1, skipped: ["VB-001"] });
+    const { rows: kept } = await imp.db.query<{ title: string }>("SELECT title FROM products WHERE sku = 'VB-001'");
+    expect(kept).toEqual([{ title: "Blusa VB-001" }]);
+    expect((await products("sku = 'VB-001'"))[0].variants).toBe(2);
+  });
+
+  it.each([
+    ["precio negativo", [row("VB-010", "M", "Rojo", { price: -1 })], /precio inválido/],
+    ["precio 0 en ropa", [row("VB-010", "M", "Rojo", { price: 0 })], /precio inválido/],
+    ["precio como texto", [row("VB-010", "M", "Rojo", { price: "450" })], /precio inválido/],
+    ["categoría fuera del enum", [row("VB-010", "M", "Rojo", { category: "faldas" })], /categoría inválida/],
+    ["temporada fuera del enum", [row("VB-010", "M", "Rojo", { season: "verano" })], /temporada inválida/],
+    ["stock decimal", [row("VB-010", "M", "Rojo", { stock: 1.5 })], /stock inválido/],
+    ["stock negativo", [row("VB-010", "M", "Rojo", { stock: -2 })], /stock inválido/],
+    ["joyería con categoría de ropa", [row("VB-010", "U", "Oro", { is_jewelry: true, season: null })], /no coincide/],
+    ["código con espacios", [row("VB 010", "M", "Rojo")], /código inválido/],
+    ["combinación repetida", [row("VB-010", "M", "Rojo"), row("VB-010", "m", "rojo")], /repetida/],
+    ["datos distintos en el mismo código", [row("VB-010", "M", "Rojo"), row("VB-010", "G", "Rojo", { price: 500 })], /datos distintos/],
+  ])("rechaza %s", async (_label, rows, error) => {
+    await expect(imp.as("authenticated", ADMIN_ID, importSql(rows))).rejects.toThrow(error);
+  });
+
+  it("si una fila es inválida no guarda nada del lote", async () => {
+    const before = await products("true");
+    await expect(imp.as("authenticated", ADMIN_ID, importSql([
+      row("VB-020", "M", "Rojo"),
+      row("VB-021", "M", "Rojo"),
+      row("VB-022", "M", "Rojo", { stock: "muchos" }),
+    ]))).rejects.toThrow(/Fila 3 \(VB-022\): stock inválido/);
+    expect(await products("true")).toEqual(before);
+  });
+
+  it("deshace los productos ya insertados si falla uno posterior", async () => {
+    const before = await products("true");
+    // Trigger solo de prueba: simula un error de la base a mitad del guardado.
+    await imp.db.exec(`
+      CREATE FUNCTION public.boom() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN IF NEW.sku = 'VB-BOOM' THEN RAISE EXCEPTION 'falla simulada'; END IF; RETURN NEW; END $$;
+      CREATE TRIGGER boom BEFORE INSERT ON public.products FOR EACH ROW EXECUTE FUNCTION public.boom();`);
+    try {
+      await expect(imp.as("authenticated", ADMIN_ID, importSql([
+        row("VB-040", "M", "Rojo"),
+        row("VB-041", "M", "Rojo"),
+        row("VB-BOOM", "M", "Rojo"),
+      ]))).rejects.toThrow(/falla simulada/);
+    } finally {
+      await imp.db.exec("DROP TRIGGER boom ON public.products; DROP FUNCTION public.boom();");
+    }
+    expect(await products("true")).toEqual(before);
+  });
+
+  it("rechaza lotes de más de 500 filas", async () => {
+    const before = await products("true");
+    const rows = Array.from({ length: 501 }, (_, i) => row(`VB-${1000 + i}`, "M", "Rojo"));
+    await expect(imp.as("authenticated", ADMIN_ID, importSql(rows))).rejects.toThrow(/Máximo 500 filas/);
+    expect(await products("true")).toEqual(before);
+  });
+
+  it("acepta exactamente el límite de 500 filas", async () => {
+    const rows = Array.from({ length: 500 }, (_, i) => row(`LOTE-${Math.floor(i / 5)}`, `T${i % 5}`, "Rojo"));
+    const { rows: res } = await imp.as<ImportResult>("authenticated", ADMIN_ID, importSql(rows));
+    expect(res[0].r).toEqual({ products: 100, variants: 500, skipped: [] });
+  });
+
+  it("solo un admin puede importar", async () => {
+    const rows = [row("VB-030", "M", "Rojo")];
+    await expect(imp.as("authenticated", USER_ID, importSql(rows))).rejects.toThrow(/No autorizado/);
+    await expect(imp.as("anon", null, importSql(rows))).rejects.toThrow(/permission denied/);
+    expect(await products("sku = 'VB-030'")).toEqual([]);
+  });
+
+  it("el código es único y opcional", async () => {
+    await imp.db.exec("INSERT INTO products (title, price, category) VALUES ('Sin código', 10, 'blusas'), ('Sin código 2', 10, 'blusas')");
+    await expect(
+      imp.db.exec("INSERT INTO products (sku, title, price, category) VALUES ('VB-002', 'Duplicado', 10, 'blusas')"),
+    ).rejects.toThrow(/products_sku_key/);
+    await expect(
+      imp.db.exec("INSERT INTO products (sku, title, price, category) VALUES ('vb-099', 'Minúsculas', 10, 'blusas')"),
+    ).rejects.toThrow(/products_sku_format/);
   });
 });

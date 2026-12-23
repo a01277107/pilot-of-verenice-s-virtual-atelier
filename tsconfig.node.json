@@ -17,7 +17,12 @@
     "noFallthroughCasesInSwitch": true,
     "types": [
       "node"
-    ]
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
   "include": [
     "vite.config.ts",

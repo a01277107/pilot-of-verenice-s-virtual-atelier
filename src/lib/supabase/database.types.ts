@@ -143,6 +143,7 @@ export type Database = {
           is_jewelry: boolean
           price: number
           season: Database["public"]["Enums"]["season"] | null
+          sku: string | null
           title: string
           updated_at: string
         }
@@ -158,6 +159,7 @@ export type Database = {
           is_jewelry?: boolean
           price: number
           season?: Database["public"]["Enums"]["season"] | null
+          sku?: string | null
           title: string
           updated_at?: string
         }
@@ -173,6 +175,7 @@ export type Database = {
           is_jewelry?: boolean
           price?: number
           season?: Database["public"]["Enums"]["season"] | null
+          sku?: string | null
           title?: string
           updated_at?: string
         }
@@ -229,6 +232,12 @@ export type Database = {
           _items: Json
           _notes: string | null
           _shipping_address: string
+        }
+        Returns: Json
+      }
+      import_products: {
+        Args: {
+          _rows: Json
         }
         Returns: Json
       }
