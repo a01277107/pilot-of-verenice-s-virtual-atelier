@@ -6,6 +6,7 @@ import {
   MAX_IMPORT_ROWS,
   TEMPLATE_EXAMPLE,
   decodeCsv,
+  importSummary,
   parseCsv,
   parseImportTable,
   parsePrice,
@@ -169,5 +170,15 @@ describe("plantilla", () => {
     const table = validValuesTable();
     expect(table.slice(1).map((r) => r[0]).filter(Boolean)).toHaveLength(11);
     expect(table.slice(1).map((r) => r[3])).toEqual(expect.arrayContaining(["primavera_verano", "otono_invierno", "navidad"]));
+  });
+});
+
+describe("importSummary", () => {
+  it.each([
+    [{ products: 12, variants: 38, skipped: ["VB-001", "VB-007"] }, "12 productos y 38 variantes creados, 2 códigos ya existían: VB-001, VB-007"],
+    [{ products: 1, variants: 1, skipped: [] }, "1 producto y 1 variante creados"],
+    [{ products: 0, variants: 0, skipped: ["VB-001"] }, "No se creó ningún producto, 1 código ya existía: VB-001"],
+  ])("%o", (result, text) => {
+    expect(importSummary(result)).toBe(text);
   });
 });

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { FileSpreadsheet, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -9,12 +9,14 @@ import { formatPrice } from "@/lib/format";
 import { thumbUrlFor } from "@/lib/images/paths";
 import { deleteProductImages } from "@/lib/images/storage";
 import { usePageMeta } from "@/lib/usePageMeta";
-import { ButtonLink } from "@/ui/Button";
+import { Button, ButtonLink } from "@/ui/Button";
 import { ConfirmDialog } from "@/ui/ConfirmDialog";
 import { Input } from "@/ui/Field";
 import { CATEGORY_LABELS, SEASON_LABELS } from "@/types/shop";
 import { AdminPageHeader } from "../AdminLayout";
 import { adminKeys, deleteOrHideProduct, fetchAdminProducts, setProductActive, type AdminProductRow } from "../api";
+import { downloadTemplate } from "./import/excelFiles";
+import { ImportDialog } from "./import/ImportDialog";
 
 type Filter = "all" | "active" | "hidden" | "soldout";
 const FILTERS: { key: Filter; label: string }[] = [
@@ -41,6 +43,7 @@ export default function ProductsPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [toDelete, setToDelete] = useState<AdminProductRow | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: adminKeys.products });
@@ -77,6 +80,14 @@ export default function ProductsPage() {
   return (
     <>
       <AdminPageHeader title="Productos">
+        <Button variant="ghost" onClick={() => downloadTemplate().catch(() => toast.error("No se pudo generar la plantilla"))}>
+          <FileSpreadsheet className="size-4" />
+          <span className="sm:hidden">Plantilla</span>
+          <span className="hidden sm:inline">Descargar plantilla</span>
+        </Button>
+        <Button variant="secondary" onClick={() => setImportOpen(true)}>
+          <Upload className="size-4" /> Cargar desde Excel
+        </Button>
         <ButtonLink to="/admin/nuevo">
           <Plus className="size-4" /> Nuevo producto
         </ButtonLink>
@@ -173,6 +184,8 @@ export default function ProductsPage() {
           })}
         </ul>
       )}
+
+      {importOpen && <ImportDialog onClose={() => setImportOpen(false)} />}
 
       <ConfirmDialog
         open={toDelete !== null}

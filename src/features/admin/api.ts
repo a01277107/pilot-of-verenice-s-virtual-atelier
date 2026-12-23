@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase/client";
+import type { Json } from "@/lib/supabase/database.types";
 import type { ProductCategory, Season } from "@/types/shop";
+import type { ImportPayloadRow } from "./products/import/importSheet";
 
 /* ---------------------------------------------------------------- Productos */
 
@@ -127,6 +129,23 @@ export async function saveProduct(input: ProductInput, variants: VariantInput[],
     }
   }
   return productId!;
+}
+
+export interface ImportResult {
+  products: number;
+  variants: number;
+  /** Códigos que ya existían: no se tocaron. */
+  skipped: string[];
+}
+
+/**
+ * Crea productos y variantes en una sola transacción (todo o nada). Los
+ * productos quedan ocultos hasta que tengan foto; los códigos existentes se saltan.
+ */
+export async function importProducts(rows: ImportPayloadRow[]): Promise<ImportResult> {
+  const { data, error } = await supabase.rpc("import_products", { _rows: rows as unknown as Json });
+  if (error) throw error;
+  return data as unknown as ImportResult;
 }
 
 /* ------------------------------------------------------------------ Pedidos */

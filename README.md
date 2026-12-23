@@ -13,7 +13,7 @@ Tienda en línea de moda femenina y joyería. Las clientas eligen piezas, envía
 | Pruebas | Vitest (lógica pura + base de datos real en PGlite), k6 (carga) |
 | Hosting | Cloudflare Workers, solo archivos estáticos (`wrangler.jsonc`) |
 
-Dependencias de ejecución: 10. Sin librerías de componentes; los controles son elementos nativos accesibles (`src/ui`).
+Dependencias de ejecución: 12. Sin librerías de componentes; los controles son elementos nativos accesibles (`src/ui`).
 
 ## Empezar
 
@@ -71,6 +71,7 @@ docs/               modelo de datos, imágenes y migración a Cloudflare R2
 
 - **Inicio:** temporada principal y portada de cada una (título, texto y foto), con vista previa de celular.
 - **Productos:** filtros, búsqueda, ocultar/mostrar, fotos con compresión automática, tallas/colores/stock.
+- **Carga por lote:** «Descargar plantilla» y «Cargar desde Excel» (.xlsx o .csv, hasta 500 filas, una por talla y color; el `codigo` agrupa el producto). Vista previa con errores por fila; la función `import_products` vuelve a validar todo y guarda el lote completo o nada. Los productos llegan ocultos hasta que tengan foto y los códigos que ya existen se saltan.
 - **Pedidos:** por estado, confirmar, cancelar con devolución de stock. La conversación se encuentra en WhatsApp por el folio.
 - **Reportes:** ventas del mes por producto, categoría y temporada; exportar PDF.
 - **Sección Navidad:** interruptor en la barra superior. Muestra la colección y, con la temporada en «Automática», viste la tienda de Navidad. **Viene activada en la base inicial.**
@@ -81,7 +82,7 @@ Acceso solo para usuarios con rol `admin` en `user_roles`. La seguridad real est
 
 ## Rendimiento
 
-- Bundle inicial de la tienda: ~117 KB gzip de JavaScript. Admin, jsPDF y el cliente de auth se descargan aparte.
+- Bundle inicial de la tienda: ~117 KB gzip de JavaScript. Admin, jsPDF, el cliente de auth y las librerías de Excel se descargan aparte.
 - Catálogo paginado (24), solo columnas de tarjeta, índices parciales.
 - Fotos comprimidas en el navegador (~180 KB + miniatura ~45 KB) y cacheadas un año. Ver `docs/imagenes.md`.
 - Pensado para **50 usuarias simultáneas** con margen amplio; ver `loadtests/README.md`.

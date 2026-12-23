@@ -370,3 +370,18 @@ export function validValuesTable(): Cell[][] {
   }
   return out;
 }
+
+/* --------------------------------------------------------------------- Resumen */
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** «12 productos y 38 variantes creados, 2 códigos ya existían: VB-001, VB-007» */
+export function importSummary(r: { products: number; variants: number; skipped: string[] }): string {
+  const created =
+    r.products === 0
+      ? "No se creó ningún producto"
+      : `${plural(r.products, "producto", "productos")} y ${plural(r.variants, "variante", "variantes")} creados`;
+  if (r.skipped.length === 0) return created;
+  const existed = r.skipped.length === 1 ? "1 código ya existía" : `${r.skipped.length} códigos ya existían`;
+  return `${created}, ${existed}: ${r.skipped.join(", ")}`;
+}
